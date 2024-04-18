@@ -26,6 +26,7 @@ public class LoginPageTest extends Testbase {
 	
 	@BeforeMethod
 	public void setup()
+	
 	{
 		initialization();
 		loginPage=new LoginPage();
@@ -34,7 +35,7 @@ public class LoginPageTest extends Testbase {
 	public void To_Verify_the_valid_Url()
 	{
 		String title= loginPage.validateLoginPageTitle();
-		Assert.assertEquals(title, "Admin area demo");
+		Assert.assertEquals(title, "Your store. Login");
 		
 	}
 	@DataProvider
@@ -47,7 +48,7 @@ public class LoginPageTest extends Testbase {
 	public void To_Verify_the_valid_Login(String username,String password)
 	{
 		loginPage.login(username, password);
-		Assert.assertEquals("Employee Distribution by Submit",driver.findElement(By.xpath("//*[@id='panel_resizable_0_4']/div[1]")).getText() );
+		Assert.assertEquals("NopCommerce News",driver.findElement(By.xpath("//div[@class='card-title'][contains(.,'NopCommerce News')]")).getText() );
 	}
 	@AfterMethod
 	public void tearDown() 

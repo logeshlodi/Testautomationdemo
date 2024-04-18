@@ -7,8 +7,8 @@
         <methods>
           <include name="To_Verify_the_valid_Url"/>
           <include name="tearDown"/>
-          <include name="To_Verify_the_valid_Login" invocation-numbers="0"/>
           <include name="setup"/>
+          <include name="To_Verify_the_valid_Login" invocation-numbers="0"/>
         </methods>
       </class> <!-- com.qa.testcase.LoginPageTest -->
     </classes>

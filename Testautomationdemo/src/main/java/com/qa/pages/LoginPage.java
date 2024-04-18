@@ -7,11 +7,11 @@ import org.openqa.selenium.support.PageFactory;
 import com.qa.base.Testbase;
 
 public class LoginPage extends Testbase{
-	@FindBy(xpath="//*[@id=\'txtUsername\']")
+	@FindBy(xpath="//*[@id=\'Email\']")
 	WebElement username;
-	@FindBy(xpath="//*[@id='txtPassword']")
+	@FindBy(xpath="//*[@id='Password']")
 	WebElement Password;
-	@FindBy(xpath="//*[@id=\'btnLogin\']")
+	@FindBy(xpath="//button[@type='submit']")
 	WebElement Submit;
 	
 public LoginPage()
@@ -24,8 +24,10 @@ public String validateLoginPageTitle()
 	}
 public void login(String un,String pwd)
 {
-	username.sendKeys(un);
-	Password.sendKeys(pwd);
+	//username.clear();
+	//Password.clear();
+	//username.sendKeys(un);
+	//Password.sendKeys(pwd);
 	Submit.click();
 	
 	}

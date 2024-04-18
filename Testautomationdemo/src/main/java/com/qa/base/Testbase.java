@@ -19,7 +19,7 @@ public class Testbase {
 	{
 		try{
 			prop = new Properties();
-			FileInputStream ip= new FileInputStream("E:\\Java Workplace\\Testautomationdemo\\src\\main\\java\\com\\qa\\config\\config.properties");
+			FileInputStream ip= new FileInputStream("D:\\Java Workplace\\Testautomationdemo\\Testautomationdemo\\src\\main\\java\\com\\qa\\config\\config.properties");
 			prop.load(ip);
 		}
 		catch(FileNotFoundException e)
@@ -35,7 +35,7 @@ public class Testbase {
 public static void initialization()
 {
 	String browser = prop.getProperty("browsername");
-	System.setProperty("webdriver.chrome.driver", "E:\\Selenium Automation\\Dependency Jar Files\\Selenium Driver Packages\\Chrome\\chromedriver.exe");
+	System.setProperty("webdriver.chrome.driver", "D:\\Automation Dependency\\Dependency Jar Files\\Selenium Driver Packages\\Chrome\\chromedriver.exe");
 	driver=new ChromeDriver();
 	driver.manage().window().maximize();
 	driver.manage().deleteAllCookies();
