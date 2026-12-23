@@ -53,7 +53,7 @@ flowchart LR
 ## Folder structure
 
 ```
-Testautomationdemo/                 Maven project
+Testautomationdemo/                 repository root, the Maven project
   pom.xml, mvnw, mvnw.cmd           build (Maven wrapper, no Maven install needed)
   testng*.xml                       suite files: all, smoke, parallel, cross-browser
   docker-compose.yml                Selenium Grid: hub + Chrome, Firefox, Edge nodes

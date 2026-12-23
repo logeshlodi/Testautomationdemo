@@ -1,5 +1,10 @@
 # Changelog
 
+## Project folder flattened (December 2026)
+
+- The project files moved from the `Testautomationdemo/` subfolder to the repository root, so a clone opens
+  straight into the project. CI, Dependabot, ignore rules and docs now use root paths.
+
 ## 2.0.0 (December 2026): modernization
 
 Done in three pull requests: phase 1 foundation (#11), phase 2 learning modules (#12), phase 3 documentation.
