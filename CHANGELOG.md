@@ -1,0 +1,51 @@
+# Changelog
+
+## 2.0.0 (December 2026): modernization
+
+Done in three pull requests: phase 1 foundation (#11), phase 2 learning modules (#12), phase 3 documentation.
+
+### Added
+- Maven wrapper (Maven 3.10.3), Java 21 release with CI on 21 and 25.
+- `com.qa.config.Config`, `com.qa.driver.DriverFactory` (ThreadLocal, headless, Grid, Chrome/Firefox/Edge/Safari), `pages.BasePage`.
+- Practice copies of the nopCommerce admin login, dashboard and register pages, served in-process by `practice.PracticeSite`.
+- `SignupPage`, `model.Customer` (Builder), soft assertions, smoke and regression groups, `listeners.RetryAnalyzer`.
+- Suite files: `testng-smoke.xml`, `testng-parallel.xml`, `testng-crossbrowser.xml`; `-Pparallel`, `-Pno-browser`, `-Plive` profiles.
+- `docker-compose.yml` (Selenium Grid 4.55: hub, Chrome, Firefox, Edge).
+- Framework unit tests for `Config`, `ExcelReader` and `TestUtil`.
+- GitHub Actions (OS, Java and browser matrix, suite files, parallel, Grid, live), Dependabot, issue and PR templates, CODEOWNERS, SECURITY, CONTRIBUTING, `.gitattributes`, `.editorconfig`, VS Code settings.
+- README, learning roadmap, interview prep, enterprise notes, execution guide, validation report.
+- MIT licence.
+
+### Changed
+- Selenium 4.19.1 to 4.55.0, TestNG 7.9.0 to 7.13.0 (run through the JUnit Platform), ExtentReports 2.41.2 (com.relevantcodes) to 5.1.2 (com.aventstack), Apache POI 5.4.0 to 6.0.1, Surefire 3.2.5 to 3.7.0, assertions to AssertJ 3.27.7, logging to Log4j 2.26.1.
+- `Testbase` became `TestBase` (no static driver or properties; setup runs as `@BeforeMethod`).
+- `ExtentReporterNG` (an end-of-run `IReporter`) became `ExtentReportListener` (an `ITestListener` with screenshots).
+- `ExelReader` became `ExcelReader` (same methods, `DataFormatter`, try-with-resources, `readRows`).
+- Packages renamed to lower case: `com.qa.ExtendsRep` to `com.qa.reports`, `com.qa.utill` to `com.qa.util`, `com.qa.Exceldata` to `com.qa.dataproviders`.
+- `config.properties` moved to `src/main/resources`; test data to `src/test/resources/testdata/LoginData.xlsx`.
+- Tests no longer use `priority`; each starts its own browser.
+
+### Fixed
+- Config, Excel and chromedriver paths pointed at a `D:` drive.
+- `LoginPage.login()` clicked Submit without typing (the typing was commented out).
+- `WebEventListener` used Selenium 3 method names, so no event ever fired, and it was never registered.
+- `browsername` was read but Chrome was always started.
+- `ExelReader` date text ("March" came out as month "21"), booleans always returned "", streams left open on errors.
+- Surefire pointed at `TestNG.xml`, but the file is `testng.xml`.
+- `assertEquals` had expected and actual swapped.
+- The dashboard title check expected "Your store. Login"; the live demo now says "nopCommerce demo store. Login".
+
+### Removed
+- Committed build output: `src/bin` (`.class` files and copies), `test-output/` (2021 TestNG reports).
+- Eclipse `.classpath`, `.project`, `.settings` (also under `src/`).
+- WebDriverManager, commons-io, poi-scratchpad, openxml4j 1.0-beta (unused or replaced).
+- The old `ExcelUtil.xlsx`, which held a personal-looking password. It is still in the git history.
+
+### Migration notes
+- Run from the `Testautomationdemo` folder with `./mvnw verify`. The Extent report is `target/extent-reports/extent-report.html`.
+- Extend `com.qa.base.TestBase` and create pages with `new LoginPage(driver())`.
+- Override settings with `-Dkey=value` or environment variables instead of editing `config.properties`.
+- Run suite files with `./mvnw test-compile exec:exec -Dsuite=...`; `./mvnw verify` selects tests by group.
+
+## 1.x (2021 to 2024)
+- Original version: TestBase, page objects, Excel data provider, ExtentReports 2 reporter and a WebDriver listener against the nopCommerce admin demo.
