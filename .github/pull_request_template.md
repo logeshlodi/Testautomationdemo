@@ -4,7 +4,7 @@
 
 ## How it was checked
 
-- [ ] `cd Testautomationdemo && ./mvnw verify -Dheadless=true` passes
+- [ ] `./mvnw verify -Dheadless=true` passes
 - [ ] New examples run offline (or are in the `live` group)
 - [ ] No real credentials or personal data in code, config or test data
 - [ ] README, roadmap or interview prep updated if a topic changed
