@@ -18,7 +18,7 @@ Work through the steps in order. Each one names the file to read and the command
 | 12 | Data-driven testing (Excel) | `testdata/ExcelReader.java`, `dataproviders/DataReader.java`, `LoginData.xlsx` | Add a row to `InvalidLogin` |
 | 13 | Page Object Model as a whole | `pages/` + `testcase/` | Add a "forgot password" page object |
 | 14 | Listeners and logging | `util/WebEventListener.java`, `log4j2.properties` | Set `logger.events.level = debug` |
-| 15 | Reporting | `reports/ExtentReportListener.java` | Open `target/extent-reports/extent-report.html` |
+| 15 | Reporting | `reports/ExtentReportListener.java`; second way: `reports/ExtentReporterNG.java` ([compare](laptop-files.md#more-ways-two-ways-to-build-the-extent-report)) | Open `target/extent-reports/extent-report.html`, then run `testng.xml` and open `extent-reporterng.html` |
 | 16 | Groups and suites | `testng.xml`, `testng-smoke.xml` | `./mvnw verify -Dgroups=smoke` |
 | 17 | Retry | `listeners/RetryAnalyzer.java`, `LiveLoginPageTest` | Read why it is not global |
 | 18 | Parallel execution | `testng-parallel.xml`, `-Pparallel` | `./mvnw verify -Pparallel` |

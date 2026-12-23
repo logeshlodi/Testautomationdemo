@@ -143,6 +143,7 @@ Real projects keep passwords out of the repository: pass them as `APP_PASSWORD` 
 - [Enterprise perspective](docs/enterprise-perspective.md): why teams use each pattern, when not to, trade-offs.
 - [Execution guide](docs/execution-guide.md): setup, commands, CI, Docker, troubleshooting.
 - [Validation report](docs/validation-report.md): what was checked, file-by-file changes, scores, risks.
+- [Laptop files](docs/laptop-files.md): the earlier laptop work, and the second way to build the Extent report.
 - [Changelog](CHANGELOG.md) with migration notes.
 
 ## Future enhancements

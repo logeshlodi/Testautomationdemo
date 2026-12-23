@@ -1,5 +1,11 @@
 # Changelog
 
+## Laptop files brought in (December 2026)
+
+- `reports/ExtentReporterNG` from the `laptop-files` branch (ExtentReports 5, `IReporter`) kept as a
+  second way to build the Extent report, attached in `testng.xml`, with `ExtentReporterNGTest`.
+- `docs/laptop-files.md` records every file of the laptop commit and where it went.
+
 ## Project folder flattened (December 2026)
 
 - The project files moved from the `Testautomationdemo/` subfolder to the repository root, so a clone opens
