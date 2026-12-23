@@ -7,9 +7,12 @@
 - `docs/laptop-files.md` records every file of the laptop commit and where it went.
 - CI checks that the classic suite run writes both Extent reports (`suite-report.html` from the listener and
   `extent-reporterng.html` from `ExtentReporterNG`) with entries for the suite's tests.
-- Edge starts with `--no-first-run --no-default-browser-check --disable-dev-shm-usage`: a fresh Edge profile's
-  first-run setup could hold the renderer, so the first page load in the Linux Edge CI job timed out
-  ("Timed out receiving message from renderer").
+- Edge starts with `--no-first-run --no-default-browser-check --disable-dev-shm-usage`, so a test's fresh profile
+  skips Edge's first-run setup and shared memory does not depend on a small `/dev/shm`.
+- The Linux Edge CI job starts Edge once before the tests. On a fresh runner the first Edge start was sometimes
+  very slow and that first browser then timed out on its first page ("Timed out receiving message from
+  renderer"), on master too; later starts were fast. The job also keeps the msedgedriver and Edge log and prints
+  it on failure. New `browser.args` setting (`BROWSER_ARGS`) adds browser arguments without a code change.
 
 ## Project folder flattened (December 2026)
 

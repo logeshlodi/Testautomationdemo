@@ -56,6 +56,24 @@ jobs:
             sudo chown root /opt/microsoft/msedge/msedge-sandbox
             sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
           fi
+      - name: Start Edge once before the tests (Linux)
+        # On a fresh Linux runner the very first Edge start is sometimes very slow (40-70 s instead of
+        # about 20 s), and then that first browser does not finish loading its first page within the
+        # 30 s page-load timeout ("Timed out receiving message from renderer"). Every later Edge on the
+        # same machine starts and loads at once. Paying that one-time start-up cost here keeps it out of
+        # the tests; the times printed below show it.
+        if: matrix.browser == 'edge' && runner.os == 'Linux'
+        run: |
+          edge=$(command -v microsoft-edge || command -v microsoft-edge-stable)
+          "$edge" --version
+          printf '<!DOCTYPE html><title>warm up</title><p>Edge is ready</p><input id="x">' > "$RUNNER_TEMP/warmup.html"
+          for attempt in 1 2; do
+            start=$(date +%s)
+            timeout 180 "$edge" --headless=new --no-first-run --no-default-browser-check --disable-dev-shm-usage \
+              --user-data-dir="$RUNNER_TEMP/edge-warmup-$attempt" --dump-dom "file://$RUNNER_TEMP/warmup.html" \
+              | grep -q 'Edge is ready' && result=loaded || result="did not load"
+            echo "Edge start $attempt: page $result in $(( $(date +%s) - start )) s"
+          done
       - name: Build and run the framework and browser tests
         env:
           # Edge only: Edge writes its own log to stderr, which goes into the msedgedriver log below.
