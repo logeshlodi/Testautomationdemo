@@ -2,6 +2,9 @@ package com.qa.pages;
 
 import java.time.Duration;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.PageFactory;
@@ -19,6 +22,8 @@ import com.qa.config.Config;
  */
 public abstract class BasePage {
 
+    private static final Logger LOG = LogManager.getLogger(BasePage.class);
+
     protected final WebDriver driver;
     protected final WebDriverWait wait;
 
@@ -28,6 +33,26 @@ public abstract class BasePage {
         // Fills the @FindBy fields with lazy proxies: each use looks the element up again,
         // so a re-rendered page does not leave a stale element behind.
         PageFactory.initElements(driver, this);
+    }
+
+    /**
+     * Opens a URL, trying once more if the browser's renderer did not answer in time.
+     *
+     * <p>Why: a fresh Edge on GitHub's Linux runners sometimes hangs on its very first page load
+     * ("Timed out receiving message from renderer"), while the same page loads at once on the next
+     * try. That is the browser starting up, not the page under test, so one retry is fair. Any
+     * other timeout, or a second one, still fails the test.
+     */
+    protected void navigate(String url) {
+        try {
+            driver.get(url);
+        } catch (TimeoutException e) {
+            if (e.getMessage() == null || !e.getMessage().contains("receiving message from renderer")) {
+                throw e;
+            }
+            LOG.warn("The browser did not answer while loading {}; trying once more", url);
+            driver.get(url);
+        }
     }
 
     protected void click(WebElement element) {

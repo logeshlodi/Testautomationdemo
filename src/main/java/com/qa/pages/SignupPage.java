@@ -60,7 +60,7 @@ public class SignupPage extends BasePage {
     }
 
     public SignupPage open(String url) {
-        driver.get(url);
+        navigate(url);
         wait.until(ExpectedConditions.visibilityOf(register));
         return this;
     }

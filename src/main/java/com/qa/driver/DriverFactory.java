@@ -143,6 +143,9 @@ public final class DriverFactory {
                 if (headless) {
                     o.addArguments("--headless=new", "--window-size=1920,1080");
                 }
+                // A brand-new Edge profile runs first-run and default-browser checks, and on small
+                // Linux CI machines /dev/shm is tiny. Both can stall the first page load.
+                o.addArguments("--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage");
                 yield o;
             }
             case "safari" -> new SafariOptions();

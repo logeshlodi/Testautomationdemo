@@ -39,7 +39,7 @@ public class LoginPage extends BasePage {
     }
 
     public LoginPage open(String url) {
-        driver.get(url);
+        navigate(url);
         wait.until(ExpectedConditions.visibilityOf(email));
         return this;
     }
