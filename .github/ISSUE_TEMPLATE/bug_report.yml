@@ -1,0 +1,21 @@
+name: Bug report
+description: An example fails, a command doesn't work, or the docs are wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: The command you ran, what you expected and what you saw.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "Windows 11, Java 21, Chrome 159"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log or report excerpt
+      render: shell

@@ -1,0 +1,14 @@
+name: New example or improvement
+description: Suggest a topic, pattern or tool to add
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to learn or add?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful?
