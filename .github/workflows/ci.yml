@@ -57,7 +57,24 @@ jobs:
             sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
           fi
       - name: Build and run the framework and browser tests
-        run: ./mvnw -B -ntp verify
+        env:
+          # Edge only: Edge writes its own log to stderr, which goes into the msedgedriver log below.
+          BROWSER_ARGS: ${{ matrix.browser == 'edge' && '--enable-logging=stderr --v=0' || '' }}
+        run: |
+          if [ "$BROWSER" = edge ]; then
+            # Keep msedgedriver's log (with Edge's own log in it) so an Edge failure can be read in CI.
+            mkdir -p target/logs
+            ./mvnw -B -ntp verify "-DargLine=-Dwebdriver.edge.logfile=$PWD/target/logs/msedgedriver.log -Dwebdriver.edge.loglevel=DEBUG -Dwebdriver.edge.appendLog=true"
+          else
+            ./mvnw -B -ntp verify
+          fi
+      - name: Show the Edge and msedgedriver log
+        if: failure() && matrix.browser == 'edge'
+        run: |
+          log=target/logs/msedgedriver.log
+          [ -f "$log" ] || { echo "no $log"; exit 0; }
+          echo "== $(wc -l < "$log") lines; browser errors and warnings, and the page-load events:"
+          grep -nE ':(ERROR|WARNING|FATAL):|SEVERE|Timed out|Page\.navigate|Page\.frameStartedLoading|Page\.loadEventFired|Launching|Starting' "$log" | cut -c1-400 | head -400
       - name: Run the suite file the classic TestNG way
         if: matrix.browser == 'chrome' && runner.os == 'Linux' && matrix.java == '25'
         env:

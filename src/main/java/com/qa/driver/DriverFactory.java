@@ -123,6 +123,23 @@ public final class DriverFactory {
     }
 
     private static Capabilities options(String browser, boolean headless) {
+        Capabilities options = baseOptions(browser, headless);
+        String extra = Config.get("browser.args");
+        if (!extra.isEmpty()) {
+            // browser.args (or BROWSER_ARGS) adds command-line arguments without a code change,
+            // for example to turn on the browser's own log while chasing a CI failure.
+            String[] args = extra.split("\\s+");
+            switch (options) {
+                case ChromeOptions o -> o.addArguments(args);
+                case EdgeOptions o -> o.addArguments(args);
+                case FirefoxOptions o -> o.addArguments(args);
+                default -> LOG.warn("browser.args is not supported for {}; ignored", browser);
+            }
+        }
+        return options;
+    }
+
+    private static Capabilities baseOptions(String browser, boolean headless) {
         return switch (browser) {
             case "chrome" -> {
                 ChromeOptions o = new ChromeOptions();
