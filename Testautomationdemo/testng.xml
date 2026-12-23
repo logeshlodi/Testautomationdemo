@@ -1,9 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="Suite">
-  <test thread-count="5" name="Test">
-    <classes>
-      <class name="com.qa.testcase.LoginPageTest"/>
-    </classes>
-  </test> <!-- Test -->
-</suite> <!-- Suite -->
+<!--
+    The classic way to run the suite: ./mvnw test-compile exec:exec -Dsuite=testng.xml
+    (Maven's own "./mvnw verify" finds the same tests by class and group.)
+    The Extent listener is also attached by @Listeners on TestBase; TestNG adds it once.
+-->
+<suite name="Testautomationdemo" verbose="1">
+    <listeners>
+        <listener class-name="com.qa.reports.ExtentReportListener"/>
+    </listeners>
+
+    <test name="Login (practice site)">
+        <groups>
+            <run>
+                <include name="local"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.qa.testcase.LoginPageTest"/>
+        </classes>
+    </test>
+</suite>

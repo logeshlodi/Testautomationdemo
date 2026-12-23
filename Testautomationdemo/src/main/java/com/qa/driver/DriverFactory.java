@@ -1,0 +1,148 @@
+package com.qa.driver;
+
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.time.Duration;
+import java.util.Locale;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.openqa.selenium.Capabilities;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
+import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.remote.RemoteWebDriver;
+import org.openqa.selenium.safari.SafariDriver;
+import org.openqa.selenium.safari.SafariOptions;
+import org.openqa.selenium.support.events.EventFiringDecorator;
+
+import com.qa.config.Config;
+import com.qa.util.WebEventListener;
+
+/**
+ * Creates and holds one WebDriver per thread (Factory pattern + ThreadLocal).
+ *
+ * <p>What changed and why:
+ * <ul>
+ *   <li>The old base class kept {@code public static WebDriver driver}. Two tests running at
+ *       the same time would share one browser. A ThreadLocal gives each thread its own.</li>
+ *   <li>The browser comes from {@code browser} in Config. The old code read "browsername" and then
+ *       always started Chrome anyway.</li>
+ *   <li>No {@code System.setProperty("webdriver.chrome.driver", "D:\\...")} and no WebDriverManager:
+ *       since Selenium 4.6, Selenium Manager finds or downloads the right driver by itself.</li>
+ *   <li>The browser is wrapped with {@link EventFiringDecorator} so {@link WebEventListener}
+ *       really receives events. Before, the listener class existed but was never registered.</li>
+ *   <li>{@code grid.url} runs the same tests on a Selenium Grid or a cloud provider.</li>
+ * </ul>
+ */
+public final class DriverFactory {
+
+    private static final Logger LOG = LogManager.getLogger(DriverFactory.class);
+    private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();
+
+    private DriverFactory() {
+    }
+
+    /** Starts a browser for the current thread, using browser, headless and grid.url from Config. */
+    public static WebDriver start() {
+        String browser = browserName();
+        boolean headless = Config.getBoolean("headless", false);
+        String gridUrl = Config.get("grid.url");
+
+        Capabilities options = options(browser, headless);
+        WebDriver raw = gridUrl.isEmpty() ? local(browser, options) : remote(gridUrl, options);
+        WebDriver driver = new EventFiringDecorator<>(new WebEventListener()).decorate(raw);
+
+        // Explicit waits (WebDriverWait in BasePage) do the waiting. Mixing them with an implicit
+        // wait makes timeouts add up in surprising ways, so the implicit wait stays at zero.
+        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+        driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(Config.getInt("page.load.timeout.seconds", 30)));
+        driver.manage().deleteAllCookies();
+        if (!headless) {
+            driver.manage().window().maximize();
+        }
+        LOG.info("Started {}{}{}", browser, headless ? " (headless)" : "", gridUrl.isEmpty() ? "" : " on " + gridUrl);
+        DRIVER.set(driver);
+        return driver;
+    }
+
+    /** The current thread's browser. Fails loudly when no browser was started. */
+    public static WebDriver getDriver() {
+        WebDriver driver = DRIVER.get();
+        if (driver == null) {
+            throw new IllegalStateException("No browser is running on this thread. Call DriverFactory.start() first.");
+        }
+        return driver;
+    }
+
+    /** True when the current thread has a browser (used by listeners, which may run without one). */
+    public static boolean hasDriver() {
+        return DRIVER.get() != null;
+    }
+
+    public static void quit() {
+        WebDriver driver = DRIVER.get();
+        if (driver != null) {
+            try {
+                driver.quit();
+            } finally {
+                DRIVER.remove();
+            }
+        }
+    }
+
+    public static String browserName() {
+        return Config.get("browser", "chrome").toLowerCase(Locale.ROOT);
+    }
+
+    private static Capabilities options(String browser, boolean headless) {
+        return switch (browser) {
+            case "chrome" -> {
+                ChromeOptions o = new ChromeOptions();
+                if (headless) {
+                    o.addArguments("--headless=new", "--window-size=1920,1080");
+                }
+                yield o;
+            }
+            case "firefox" -> {
+                FirefoxOptions o = new FirefoxOptions();
+                if (headless) {
+                    o.addArguments("-headless", "-width=1920", "-height=1080");
+                }
+                yield o;
+            }
+            case "edge" -> {
+                EdgeOptions o = new EdgeOptions();
+                if (headless) {
+                    o.addArguments("--headless=new", "--window-size=1920,1080");
+                }
+                yield o;
+            }
+            case "safari" -> new SafariOptions();
+            default -> throw new IllegalArgumentException(
+                    "Unknown browser '" + browser + "'. Use chrome, firefox, edge or safari.");
+        };
+    }
+
+    private static WebDriver local(String browser, Capabilities options) {
+        return switch (browser) {
+            case "chrome" -> new ChromeDriver((ChromeOptions) options);
+            case "firefox" -> new FirefoxDriver((FirefoxOptions) options);
+            case "edge" -> new EdgeDriver((EdgeOptions) options);
+            case "safari" -> new SafariDriver((SafariOptions) options);
+            default -> throw new IllegalArgumentException(browser);
+        };
+    }
+
+    private static WebDriver remote(String gridUrl, Capabilities options) {
+        try {
+            return new RemoteWebDriver(URI.create(gridUrl).toURL(), options);
+        } catch (MalformedURLException e) {
+            throw new IllegalArgumentException("grid.url is not a valid URL: " + gridUrl, e);
+        }
+    }
+}
