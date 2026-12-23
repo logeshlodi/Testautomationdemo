@@ -47,6 +47,8 @@
         <groups>unit,local</groups>
         <!-- Suite file for the exec:exec runner: ./mvnw test-compile exec:exec -Dsuite=testng.xml -->
         <suite>testng.xml</suite>
+        <!-- Passed to TestNG by Surefire (JUnit Platform configuration parameters, one per line) -->
+        <testng.parameters></testng.parameters>
     </properties>
 
     <dependencyManagement>
@@ -165,6 +167,9 @@
                         class name and filtered by group; the suite file still runs with exec:exec.
                     -->
                     <groups>${groups}</groups>
+                    <properties>
+                        <configurationParameters>${testng.parameters}</configurationParameters>
+                    </properties>
                 </configuration>
             </plugin>
             <plugin>
@@ -194,6 +199,16 @@
             <id>no-browser</id>
             <properties>
                 <groups>unit</groups>
+            </properties>
+        </profile>
+        <profile>
+            <!-- ./mvnw verify -Pparallel : test methods run three at a time, each with its own browser -->
+            <id>parallel</id>
+            <properties>
+                <testng.parameters>
+                    testng.parallel = methods
+                    testng.threadCount = 3
+                </testng.parameters>
             </properties>
         </profile>
         <profile>

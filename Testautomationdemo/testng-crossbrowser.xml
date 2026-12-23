@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+    Cross-browser suite: the same tests once per browser. Each <test> passes its own "browser"
+    parameter to TestBase.setUp(@Parameters("browser")), and the <test> blocks run side by side.
+    Needs Chrome, Firefox and Edge on the machine, or a Grid that has them:
+      GRID_URL=http://localhost:4444 ./mvnw test-compile exec:exec -Dsuite=testng-crossbrowser.xml
+-->
+<suite name="Cross-browser" parallel="tests" thread-count="3">
+    <listeners>
+        <listener class-name="com.qa.reports.ExtentReportListener"/>
+    </listeners>
+    <test name="Chrome">
+        <parameter name="browser" value="chrome"/>
+        <groups><run><include name="smoke"/></run></groups>
+        <packages><package name="com.qa.testcase"/></packages>
+    </test>
+    <test name="Firefox">
+        <parameter name="browser" value="firefox"/>
+        <groups><run><include name="smoke"/></run></groups>
+        <packages><package name="com.qa.testcase"/></packages>
+    </test>
+    <test name="Edge">
+        <parameter name="browser" value="edge"/>
+        <groups><run><include name="smoke"/></run></groups>
+        <packages><package name="com.qa.testcase"/></packages>
+    </test>
+</suite>

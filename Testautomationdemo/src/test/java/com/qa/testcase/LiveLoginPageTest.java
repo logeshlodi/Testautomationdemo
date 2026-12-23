@@ -10,6 +10,7 @@ import org.testng.annotations.Test;
 
 import com.qa.base.TestBase;
 import com.qa.config.Config;
+import com.qa.listeners.RetryAnalyzer;
 import com.qa.pages.LoginPage;
 import com.qa.practice.AppUrls;
 
@@ -20,22 +21,27 @@ import com.qa.practice.AppUrls;
  * front of automated browsers. Keeping these tests apart means the everyday build never fails
  * for a reason outside the project. CI runs them in their own job that cannot block a merge.
  *
- * <p>When the site answers with a "verify you are human" page instead of the login form,
- * the test is <em>skipped</em> with that reason, not failed and not worked around.
- * A skip says "not tested today"; a failure would wrongly say "the login is broken".
+ * <p>Two more real-world lessons:
+ * <ul>
+ *   <li>When the site answers with a "verify you are human" page instead of the login form,
+ *       the test is <em>skipped</em> with that reason, not failed and not worked around. A
+ *       skip says "not tested today"; a failure would wrongly say "the login is broken".</li>
+ *   <li>A public site is the one place where a retry is fair, so these tests use RetryAnalyzer.</li>
+ * </ul>
  * The title is "nopCommerce demo store. Login" today (it was "Your store. Login" in 2021),
  * so the test checks the stable part.
  */
 public class LiveLoginPageTest extends TestBase {
 
-    @Test(groups = "live", description = "The live demo login page loads")
+    @Test(groups = "live", retryAnalyzer = RetryAnalyzer.class, description = "The live demo login page loads")
     public void liveLoginPageLoads() {
         String title = openLiveLoginPage().validateLoginPageTitle();
 
         assertThat(title).endsWith("Login");
     }
 
-    @Test(groups = "live", description = "The published demo admin login opens the live dashboard")
+    @Test(groups = "live", retryAnalyzer = RetryAnalyzer.class,
+            description = "The published demo admin login opens the live dashboard")
     public void liveAdminLoginOpensTheDashboard() {
         LoginPage page = openLiveLoginPage();
 

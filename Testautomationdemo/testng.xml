@@ -10,7 +10,7 @@
         <listener class-name="com.qa.reports.ExtentReportListener"/>
     </listeners>
 
-    <test name="Login (practice site)">
+    <test name="Login and signup (practice site)">
         <groups>
             <run>
                 <include name="local"/>
@@ -18,6 +18,7 @@
         </groups>
         <classes>
             <class name="com.qa.testcase.LoginPageTest"/>
+            <class name="com.qa.testcase.SignupPageTest"/>
         </classes>
     </test>
 </suite>
