@@ -143,6 +143,14 @@ public final class DriverFactory {
                 if (headless) {
                     o.addArguments("--headless=new", "--window-size=1920,1080");
                 }
+                // Every session gets a brand-new Edge profile, so Edge runs its first-run setup
+                // (welcome page, default-browser check, offer to import another browser's data) on
+                // every start. On GitHub's Linux runners, where Chrome is installed too, that setup
+                // can hold the renderer long enough that the first driver.get() fails with
+                // "Timed out receiving message from renderer". These flags skip it; Chrome and the
+                // chromedriver it ships with skip it already for automation. /dev/shm is small on
+                // CI machines and in containers, so Edge writes shared memory to /tmp instead.
+                o.addArguments("--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage");
                 yield o;
             }
             case "safari" -> new SafariOptions();

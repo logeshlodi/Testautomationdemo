@@ -5,6 +5,11 @@
 - `reports/ExtentReporterNG` from the `laptop-files` branch (ExtentReports 5, `IReporter`) kept as a
   second way to build the Extent report, attached in `testng.xml`, with `ExtentReporterNGTest`.
 - `docs/laptop-files.md` records every file of the laptop commit and where it went.
+- CI checks that the classic suite run writes both Extent reports (`suite-report.html` from the listener and
+  `extent-reporterng.html` from `ExtentReporterNG`) with entries for the suite's tests.
+- Edge starts with `--no-first-run --no-default-browser-check --disable-dev-shm-usage`: a fresh Edge profile's
+  first-run setup could hold the renderer, so the first page load in the Linux Edge CI job timed out
+  ("Timed out receiving message from renderer").
 
 ## Project folder flattened (December 2026)
 

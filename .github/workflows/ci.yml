@@ -63,6 +63,18 @@ jobs:
         env:
           EXTENT_REPORT_PATH: target/extent-reports/suite-report.html
         run: ./mvnw -B -ntp -DskipTests test-compile exec:exec -Dsuite=testng.xml
+      - name: Check both Extent reports were written (listener and ExtentReporterNG)
+        if: matrix.browser == 'chrome' && runner.os == 'Linux' && matrix.java == '25'
+        run: |
+          # suite-report.html: ExtentReportListener (default, per test, with screenshots).
+          # extent-reporterng.html: ExtentReporterNG (laptop version, built once at the end).
+          for report in target/extent-reports/suite-report.html target/extent-reports/extent-reporterng.html; do
+            test -s "$report" || { echo "::error::$report was not written"; exit 1; }
+            for name in aCompleteFormRegisters validLoginOpensTheDashboard; do
+              grep -q "$name" "$report" || { echo "::error::$report has no entry for $name"; exit 1; }
+            done
+            echo "OK $report ($(wc -c < "$report") bytes) has entries for the suite's tests"
+          done
       - name: Upload Extent report and logs
         if: always()
         uses: actions/upload-artifact@v7
