@@ -4,10 +4,13 @@
     The classic way to run the suite: ./mvnw test-compile exec:exec -Dsuite=testng.xml
     (Maven's own "./mvnw verify" finds the same tests by class and group.)
     The Extent listener is also attached by @Listeners on TestBase; TestNG adds it once.
+    ExtentReporterNG is the second way to report (end of run, IReporter); compare the two HTML files.
 -->
 <suite name="Testautomationdemo" verbose="1">
     <listeners>
         <listener class-name="com.qa.reports.ExtentReportListener"/>
+        <!-- Second way: the whole report built once at the end (target/extent-reports/extent-reporterng.html) -->
+        <listener class-name="com.qa.reports.ExtentReporterNG"/>
     </listeners>
 
     <test name="Login and signup (practice site)">
