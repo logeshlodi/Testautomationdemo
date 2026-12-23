@@ -121,7 +121,8 @@ jobs:
         run: |
           docker compose up -d
           for i in $(seq 1 90); do
-            up=$(curl -sf http://localhost:4444/status | grep -o '"availability": *"UP"' | wc -l)
+            # "|| true": while the hub is starting, curl fails, and the step's bash -e would stop.
+            up=$( (curl -sf http://localhost:4444/status || true) | grep -o '"availability": *"UP"' | wc -l || true)
             if [ "$up" -ge 3 ]; then echo "Grid ready with $up nodes"; break; fi
             sleep 2
           done
