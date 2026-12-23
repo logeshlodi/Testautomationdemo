@@ -1,2 +1,20 @@
-/bin/
+# Build output, reports, screenshots and logs (all written under target/)
 /target/
+test-output/
+screenshots/
+*.log
+
+# IDE files (Eclipse, IntelliJ and VS Code recreate these from pom.xml)
+.classpath
+.project
+.settings/
+bin/
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# OS files
+.DS_Store
+Thumbs.db

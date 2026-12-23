@@ -1,0 +1,102 @@
+name: CI
+
+# Builds the framework and runs every offline test in real browsers (headless).
+# The practice pages are served from inside the test JVM, so no demo site is needed.
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * 1" # Mondays 03:30 UTC: catches new browser or library releases
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: Testautomationdemo
+    shell: bash
+
+env:
+  # Selenium Manager sends anonymous usage stats by default; CI does not need to.
+  SE_AVOID_STATS: "true"
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Java ${{ matrix.java }} / ${{ matrix.browser }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, java: "25", browser: chrome }
+          - { os: ubuntu-latest, java: "21", browser: chrome }
+          - { os: windows-latest, java: "25", browser: chrome }
+          - { os: ubuntu-latest, java: "25", browser: firefox }
+          - { os: ubuntu-latest, java: "25", browser: edge }
+    env:
+      BROWSER: ${{ matrix.browser }}
+      HEADLESS: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - name: Let Edge start in the Linux runner
+        if: matrix.browser == 'edge' && runner.os == 'Linux'
+        run: |
+          if [ -f /opt/microsoft/msedge/msedge-sandbox ]; then
+            sudo chown root /opt/microsoft/msedge/msedge-sandbox
+            sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
+          fi
+      - name: Build and run the framework and browser tests
+        run: ./mvnw -B -ntp verify
+      - name: Run the suite file the classic TestNG way
+        if: matrix.browser == 'chrome' && runner.os == 'Linux' && matrix.java == '25'
+        env:
+          EXTENT_REPORT_PATH: target/extent-reports/suite-report.html
+        run: ./mvnw -B -ntp -DskipTests test-compile exec:exec -Dsuite=testng.xml
+      - name: Upload Extent report and logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-${{ matrix.os }}-java${{ matrix.java }}-${{ matrix.browser }}
+          path: |
+            Testautomationdemo/target/extent-reports/
+            Testautomationdemo/target/logs/
+            Testautomationdemo/target/surefire-reports/
+          if-no-files-found: warn
+
+  live:
+    # The public nopCommerce admin demo. It can be slow, down or behind a bot check,
+    # so this job never blocks a merge.
+    name: Live demo site (nopCommerce admin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    env:
+      HEADLESS: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Run the live tests
+        run: ./mvnw -B -ntp verify -Plive
+      - name: Upload Extent report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-live
+          path: Testautomationdemo/target/extent-reports/
+          if-no-files-found: warn
