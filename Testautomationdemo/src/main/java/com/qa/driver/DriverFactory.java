@@ -70,13 +70,20 @@ public final class DriverFactory {
         WebDriver raw = gridUrl.isEmpty() ? local(browser, options) : remote(gridUrl, options);
         WebDriver driver = new EventFiringDecorator<>(new WebEventListener()).decorate(raw);
 
-        // Explicit waits (WebDriverWait in BasePage) do the waiting. Mixing them with an implicit
-        // wait makes timeouts add up in surprising ways, so the implicit wait stays at zero.
-        driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-        driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(Config.getInt("page.load.timeout.seconds", 30)));
-        driver.manage().deleteAllCookies();
-        if (!headless) {
-            driver.manage().window().maximize();
+        try {
+            // Explicit waits (WebDriverWait in BasePage) do the waiting. Mixing them with an implicit
+            // wait makes timeouts add up in surprising ways, so the implicit wait stays at zero.
+            driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+            driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(Config.getInt("page.load.timeout.seconds", 30)));
+            // No deleteAllCookies(): the old code called it, but every test now gets a brand-new browser
+            // profile with no cookies, and on a fresh Edge session the call itself could time out.
+            if (!headless) {
+                driver.manage().window().maximize();
+            }
+        } catch (RuntimeException e) {
+            // Setup failed after the browser started: close it, or it would stay open for the whole run.
+            raw.quit();
+            throw e;
         }
         LOG.info("Started {}{}{}", browser, headless ? " (headless)" : "", gridUrl.isEmpty() ? "" : " on " + gridUrl);
         DRIVER.set(driver);
