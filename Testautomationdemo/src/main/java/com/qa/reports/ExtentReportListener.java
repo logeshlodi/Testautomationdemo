@@ -78,8 +78,14 @@ public class ExtentReportListener implements ITestListener {
         if (isDryRun()) {
             return;
         }
-        Throwable reason = result.getThrowable() == null ? new Throwable("Skipped") : result.getThrowable();
-        current(result).skip(reason);
+        ExtentTest test = current(result);
+        if (result.wasRetried()) {
+            // TestNG reports the failed attempt of a retried test as skipped; show why it was retried.
+            test.assignCategory("retried");
+            logWithScreenshot(test, Status.SKIP, result.getThrowable());
+        } else {
+            test.skip(result.getThrowable() == null ? new Throwable("Skipped") : result.getThrowable());
+        }
         CURRENT.remove();
     }
 

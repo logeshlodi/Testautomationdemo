@@ -4,6 +4,8 @@ import org.openqa.selenium.WebDriver;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
 
 import com.qa.driver.DriverFactory;
 import com.qa.reports.ExtentReportListener;
@@ -26,9 +28,14 @@ import com.qa.reports.ExtentReportListener;
 @Listeners(ExtentReportListener.class)
 public abstract class TestBase {
 
+    /**
+     * {@code browser} comes from a suite file's {@code <parameter name="browser" value="firefox"/>}.
+     * {@link Optional} makes it empty when no suite file sets it, and then Config decides.
+     */
     @BeforeMethod(alwaysRun = true)
-    public void setUp() {
-        DriverFactory.start();
+    @Parameters("browser")
+    public void setUp(@Optional("") String browser) {
+        DriverFactory.start(browser);
     }
 
     @AfterMethod(alwaysRun = true)

@@ -31,14 +31,14 @@ public class LoginPageTest extends TestBase {
         return new LoginPage(driver()).open(AppUrls.localLogin());
     }
 
-    @Test(groups = "local", description = "The login page shows the store title")
+    @Test(groups = {"local", "smoke"}, description = "The login page shows the store title")
     public void loginPageHasTheStoreTitle() {
         String title = openLoginPage().validateLoginPageTitle();
 
         assertThat(title).isEqualTo("Your store. Login");
     }
 
-    @Test(groups = "local", dataProvider = "validLogins", dataProviderClass = DataReader.class,
+    @Test(groups = {"local", "smoke"}, dataProvider = "validLogins", dataProviderClass = DataReader.class,
             description = "A valid admin login from Excel opens the dashboard")
     public void validLoginOpensTheDashboard(String username, String password) {
         HomePage home = openLoginPage().login(username, password);
@@ -46,7 +46,7 @@ public class LoginPageTest extends TestBase {
         assertThat(home.newsCardTitle()).isEqualTo("NopCommerce News");
     }
 
-    @Test(groups = "local", dataProvider = "invalidLogins", dataProviderClass = DataReader.class,
+    @Test(groups = {"local", "regression"}, dataProvider = "invalidLogins", dataProviderClass = DataReader.class,
             description = "A wrong login from Excel shows the expected error")
     public void invalidLoginShowsAnError(String username, String password, String expectedError) {
         LoginPage page = openLoginPage().loginExpectingError(username, password);

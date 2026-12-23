@@ -18,6 +18,10 @@ public final class AppUrls {
         return PracticeSite.url("admin/login.html");
     }
 
+    public static String localRegister() {
+        return PracticeSite.url("store/register.html");
+    }
+
     public static String liveLogin() {
         return Config.get("live.url", "https://admin-demo.nopcommerce.com/login");
     }

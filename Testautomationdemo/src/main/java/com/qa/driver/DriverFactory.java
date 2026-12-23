@@ -43,13 +43,26 @@ public final class DriverFactory {
 
     private static final Logger LOG = LogManager.getLogger(DriverFactory.class);
     private static final ThreadLocal<WebDriver> DRIVER = new ThreadLocal<>();
+    private static final ThreadLocal<String> BROWSER = new ThreadLocal<>();
 
     private DriverFactory() {
     }
 
     /** Starts a browser for the current thread, using browser, headless and grid.url from Config. */
     public static WebDriver start() {
-        String browser = browserName();
+        return start("");
+    }
+
+    /**
+     * Starts the given browser for the current thread. An empty name means "use Config".
+     * A TestNG suite file passes the name with a {@code <parameter name="browser">}, which is how
+     * one suite runs the same tests in Chrome, Firefox and Edge (see testng-crossbrowser.xml).
+     */
+    public static WebDriver start(String browserName) {
+        String browser = browserName == null || browserName.isBlank()
+                ? Config.get("browser", "chrome").toLowerCase(Locale.ROOT)
+                : browserName.trim().toLowerCase(Locale.ROOT);
+        BROWSER.set(browser);
         boolean headless = Config.getBoolean("headless", false);
         String gridUrl = Config.get("grid.url");
 
@@ -98,12 +111,15 @@ public final class DriverFactory {
                 driver.quit();
             } finally {
                 DRIVER.remove();
+                BROWSER.remove();
             }
         }
     }
 
+    /** The browser of the current thread's test, or the configured one when none is running. */
     public static String browserName() {
-        return Config.get("browser", "chrome").toLowerCase(Locale.ROOT);
+        String current = BROWSER.get();
+        return current != null ? current : Config.get("browser", "chrome").toLowerCase(Locale.ROOT);
     }
 
     private static Capabilities options(String browser, boolean headless) {
