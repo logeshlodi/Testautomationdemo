@@ -4,6 +4,7 @@
 ![Java 21 | 25](https://img.shields.io/badge/Java-21%20%7C%2025-blue)
 ![Selenium 4.55](https://img.shields.io/badge/Selenium-4.55-43B02A)
 ![TestNG 7.13](https://img.shields.io/badge/TestNG-7.13-orange)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A learning project for a **hybrid Selenium test automation framework**: Page Object Model, TestNG, test data from Excel (Apache POI), ExtentReports and a WebDriver event listener. It started in 2021 as an automation of the nopCommerce admin login and was modernized in December 2026 while keeping its original shape, so it still reads like the classic `TestBase` framework many teams start with, done the way it is done today.
 
@@ -153,3 +154,7 @@ Real projects keep passwords out of the repository: pass them as `APP_PASSWORD` 
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Logesh.

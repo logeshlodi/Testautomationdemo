@@ -113,6 +113,6 @@ Deprecated APIs replaced: `TimeUnit` timeouts (now `Duration`), Selenium 3 liste
 
 ## Future improvements
 
-- **High:** decide on the history clean-up for the old Excel file; add a licence (none yet).
+- **High:** decide on the history clean-up for the old Excel file.
 - **Medium:** API login with REST Assured to speed up UI tests; Allure report; a cloud Grid profile using secrets.
 - **Nice to have:** visual and accessibility checks, a Page Component example for the admin menu, JSON or CSV data provider next to Excel.

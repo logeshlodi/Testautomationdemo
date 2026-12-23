@@ -14,6 +14,7 @@ Done in three pull requests: phase 1 foundation (#11), phase 2 learning modules 
 - Framework unit tests for `Config`, `ExcelReader` and `TestUtil`.
 - GitHub Actions (OS, Java and browser matrix, suite files, parallel, Grid, live), Dependabot, issue and PR templates, CODEOWNERS, SECURITY, CONTRIBUTING, `.gitattributes`, `.editorconfig`, VS Code settings.
 - README, learning roadmap, interview prep, enterprise notes, execution guide, validation report.
+- MIT licence.
 
 ### Changed
 - Selenium 4.19.1 to 4.55.0, TestNG 7.9.0 to 7.13.0 (run through the JUnit Platform), ExtentReports 2.41.2 (com.relevantcodes) to 5.1.2 (com.aventstack), Apache POI 5.4.0 to 6.0.1, Surefire 3.2.5 to 3.7.0, assertions to AssertJ 3.27.7, logging to Log4j 2.26.1.
