@@ -1,0 +1,220 @@
+name: CI
+
+# Builds the framework and runs every offline test in real browsers (headless).
+# The practice pages are served from inside the test JVM, so no demo site is needed.
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * 1" # Mondays 03:30 UTC: catches new browser or library releases
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # Selenium Manager sends anonymous usage stats by default; CI does not need to.
+  SE_AVOID_STATS: "true"
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Java ${{ matrix.java }} / ${{ matrix.browser }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, java: "25", browser: chrome }
+          - { os: ubuntu-latest, java: "21", browser: chrome }
+          - { os: windows-latest, java: "25", browser: chrome }
+          - { os: ubuntu-latest, java: "25", browser: firefox }
+          - { os: ubuntu-latest, java: "25", browser: edge }
+    env:
+      BROWSER: ${{ matrix.browser }}
+      HEADLESS: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      - name: Let Edge start in the Linux runner
+        if: matrix.browser == 'edge' && runner.os == 'Linux'
+        run: |
+          if [ -f /opt/microsoft/msedge/msedge-sandbox ]; then
+            sudo chown root /opt/microsoft/msedge/msedge-sandbox
+            sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
+          fi
+      - name: Start Edge once before the tests (Linux)
+        # On a fresh Linux runner the very first Edge start is sometimes very slow (40-70 s instead of
+        # about 20 s), and then that first browser does not finish loading its first page within the
+        # 30 s page-load timeout ("Timed out receiving message from renderer"). Every later Edge on the
+        # same machine starts and loads at once. Paying that one-time start-up cost here keeps it out of
+        # the tests; the times printed below show it.
+        if: matrix.browser == 'edge' && runner.os == 'Linux'
+        run: |
+          edge=$(command -v microsoft-edge || command -v microsoft-edge-stable)
+          "$edge" --version
+          printf '<!DOCTYPE html><title>warm up</title><p>Edge is ready</p><input id="x">' > "$RUNNER_TEMP/warmup.html"
+          for attempt in 1 2; do
+            start=$(date +%s)
+            timeout 180 "$edge" --headless=new --no-first-run --no-default-browser-check --disable-dev-shm-usage \
+              --user-data-dir="$RUNNER_TEMP/edge-warmup-$attempt" --dump-dom "file://$RUNNER_TEMP/warmup.html" \
+              | grep -q 'Edge is ready' && result=loaded || result="did not load"
+            echo "Edge start $attempt: page $result in $(( $(date +%s) - start )) s"
+          done
+      - name: Build and run the framework and browser tests
+        env:
+          # Edge only: Edge writes its own log to stderr, which goes into the msedgedriver log below.
+          BROWSER_ARGS: ${{ matrix.browser == 'edge' && '--enable-logging=stderr --v=0' || '' }}
+        run: |
+          if [ "$BROWSER" = edge ]; then
+            # Keep msedgedriver's log (with Edge's own log in it) so an Edge failure can be read in CI.
+            mkdir -p target/logs
+            ./mvnw -B -ntp verify "-DargLine=-Dwebdriver.edge.logfile=$PWD/target/logs/msedgedriver.log -Dwebdriver.edge.loglevel=DEBUG -Dwebdriver.edge.appendLog=true"
+          else
+            ./mvnw -B -ntp verify
+          fi
+      - name: Show the Edge and msedgedriver log
+        if: failure() && matrix.browser == 'edge'
+        run: |
+          log=target/logs/msedgedriver.log
+          [ -f "$log" ] || { echo "no $log"; exit 0; }
+          echo "== $(wc -l < "$log") lines; browser errors and warnings, and the page-load events:"
+          grep -nE ':(ERROR|WARNING|FATAL):|SEVERE|Timed out|Page\.navigate|Page\.frameStartedLoading|Page\.loadEventFired|Launching|Starting' "$log" | cut -c1-400 | head -400
+      - name: Run the suite file the classic TestNG way
+        if: matrix.browser == 'chrome' && runner.os == 'Linux' && matrix.java == '25'
+        env:
+          EXTENT_REPORT_PATH: target/extent-reports/suite-report.html
+        run: ./mvnw -B -ntp -DskipTests test-compile exec:exec -Dsuite=testng.xml
+      - name: Check both Extent reports were written (listener and ExtentReporterNG)
+        if: matrix.browser == 'chrome' && runner.os == 'Linux' && matrix.java == '25'
+        run: |
+          # suite-report.html: ExtentReportListener (default, per test, with screenshots).
+          # extent-reporterng.html: ExtentReporterNG (laptop version, built once at the end).
+          for report in target/extent-reports/suite-report.html target/extent-reports/extent-reporterng.html; do
+            test -s "$report" || { echo "::error::$report was not written"; exit 1; }
+            for name in aCompleteFormRegisters validLoginOpensTheDashboard; do
+              grep -q "$name" "$report" || { echo "::error::$report has no entry for $name"; exit 1; }
+            done
+            echo "OK $report ($(wc -c < "$report") bytes) has entries for the suite's tests"
+          done
+      - name: Upload Extent report and logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-${{ matrix.os }}-java${{ matrix.java }}-${{ matrix.browser }}
+          path: |
+            target/extent-reports/
+            target/logs/
+            target/surefire-reports/
+          if-no-files-found: warn
+
+  parallel:
+    name: Parallel run (methods, 3 threads)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HEADLESS: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Run every test three at a time
+        run: ./mvnw -B -ntp verify -Pparallel
+      - name: Run the parallel and smoke suite files
+        run: |
+          ./mvnw -B -ntp -DskipTests test-compile
+          EXTENT_REPORT_PATH=target/extent-reports/parallel-suite.html ./mvnw -B -ntp exec:exec -Dsuite=testng-parallel.xml
+          EXTENT_REPORT_PATH=target/extent-reports/smoke-suite.html ./mvnw -B -ntp exec:exec -Dsuite=testng-smoke.xml
+      - name: Upload Extent reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-parallel
+          path: target/extent-reports/
+          if-no-files-found: warn
+
+  grid:
+    name: Selenium Grid (Docker Compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GRID_URL: http://localhost:4444
+      HEADLESS: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Start the Grid (Chrome, Firefox, Edge)
+        run: |
+          docker compose up -d
+          for i in $(seq 1 90); do
+            # "|| true": while the hub is starting, curl fails, and the step's bash -e would stop.
+            up=$( (curl -sf http://localhost:4444/status || true) | grep -o '"availability": *"UP"' | wc -l || true)
+            if [ "$up" -ge 3 ]; then echo "Grid ready with $up nodes"; break; fi
+            sleep 2
+          done
+          curl -s http://localhost:4444/status
+      - name: Run all tests on the Grid in Firefox
+        run: ./mvnw -B -ntp verify -Dbrowser=firefox
+      - name: Run the cross-browser suite (Chrome, Firefox and Edge side by side)
+        env:
+          EXTENT_REPORT_PATH: target/extent-reports/crossbrowser-suite.html
+        run: ./mvnw -B -ntp -DskipTests test-compile exec:exec -Dsuite=testng-crossbrowser.xml
+      - name: Grid logs
+        if: failure()
+        run: docker compose logs --tail=200
+      - name: Stop the Grid
+        if: always()
+        run: docker compose down
+      - name: Upload Extent reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-grid
+          path: target/extent-reports/
+          if-no-files-found: warn
+
+  live:
+    # The public nopCommerce admin demo. It can be slow, down or behind a bot check,
+    # so this job never blocks a merge.
+    name: Live demo site (nopCommerce admin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    env:
+      HEADLESS: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Run the live tests
+        run: ./mvnw -B -ntp verify -Plive
+      - name: Upload Extent report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports-live
+          path: target/extent-reports/
+          if-no-files-found: warn

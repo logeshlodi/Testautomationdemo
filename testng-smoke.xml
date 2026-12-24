@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+    Smoke suite: only tests tagged with the "smoke" group, a few minutes' check after a deployment.
+      ./mvnw test-compile exec:exec -Dsuite=testng-smoke.xml
+    Maven alternative without a suite file: ./mvnw verify -Dgroups=smoke
+-->
+<suite name="Smoke">
+    <listeners>
+        <listener class-name="com.qa.reports.ExtentReportListener"/>
+    </listeners>
+    <test name="Smoke (practice site)">
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="com.qa.testcase"/>
+        </packages>
+    </test>
+</suite>

@@ -1,0 +1,51 @@
+# Selenium Grid 4: one hub with a Chrome, a Firefox and an Edge node.
+#
+#   docker compose up -d          # start the Grid (http://localhost:4444/ui)
+#   ./mvnw verify -Dgrid.url=http://localhost:4444 -Dbrowser=firefox
+#   docker compose down
+#
+# network_mode: host lets the browsers in the containers open the practice site, which the
+# tests serve on 127.0.0.1 of this machine. Host networking needs Linux (or Docker Desktop
+# 4.34+ with host networking turned on).
+x-node: &node
+  network_mode: host
+  shm_size: 2gb
+  depends_on: [selenium-hub]
+
+services:
+  selenium-hub:
+    image: selenium/hub:4.55.0-20261212
+    network_mode: host
+
+  chrome:
+    <<: *node
+    image: selenium/node-chrome:4.55.0-20261212
+    environment:
+      SE_EVENT_BUS_HOST: localhost
+      SE_EVENT_BUS_PUBLISH_PORT: "4442"
+      SE_EVENT_BUS_SUBSCRIBE_PORT: "4443"
+      SE_NODE_PORT: "5555"
+      SE_NODE_MAX_SESSIONS: "3"
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+
+  firefox:
+    <<: *node
+    image: selenium/node-firefox:4.55.0-20261212
+    environment:
+      SE_EVENT_BUS_HOST: localhost
+      SE_EVENT_BUS_PUBLISH_PORT: "4442"
+      SE_EVENT_BUS_SUBSCRIBE_PORT: "4443"
+      SE_NODE_PORT: "5556"
+      SE_NODE_MAX_SESSIONS: "3"
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+
+  edge:
+    <<: *node
+    image: selenium/node-edge:4.55.0-20261212
+    environment:
+      SE_EVENT_BUS_HOST: localhost
+      SE_EVENT_BUS_PUBLISH_PORT: "4442"
+      SE_EVENT_BUS_SUBSCRIBE_PORT: "4443"
+      SE_NODE_PORT: "5557"
+      SE_NODE_MAX_SESSIONS: "3"
+      SE_NODE_OVERRIDE_MAX_SESSIONS: "true"

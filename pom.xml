@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+        Learning project: a classic hybrid test automation framework.
+        Page Object Model + TestNG + data from Excel (Apache POI) + ExtentReports + a WebDriver listener.
+
+        Layout on purpose:
+          src/main/java  the framework (config, driver, base class, pages, utilities, reports)
+          src/test/java  the tests that use it
+        so it reads like a small in-house framework that a team shares.
+    -->
+    <groupId>io.github.logeshlodi</groupId>
+    <artifactId>testautomationdemo</artifactId>
+    <version>2.0.0-SNAPSHOT</version>
+    <name>Testautomationdemo</name>
+    <description>Hybrid Selenium framework: Page Object Model, TestNG, Excel data and ExtentReports</description>
+
+    <properties>
+        <!-- Java 21 is the oldest LTS we compile for; CI also builds on Java 25 -->
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <selenium.version>4.55.0</selenium.version>
+        <testng.version>7.13.0</testng.version>
+        <testng-engine.version>1.1.0</testng-engine.version>
+        <extentreports.version>5.1.2</extentreports.version>
+        <poi.version>6.0.1</poi.version>
+        <log4j.version>2.26.1</log4j.version>
+        <assertj.version>3.27.7</assertj.version>
+
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+        <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
+        <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
+
+        <!--
+            Test selection by TestNG group:
+              unit   framework tests, no browser
+              local  browser tests against the practice site bundled with the tests (no internet)
+              live   browser tests against the public nopCommerce admin demo (-Plive)
+        -->
+        <groups>unit,local</groups>
+        <!-- Suite file for the exec:exec runner: ./mvnw test-compile exec:exec -Dsuite=testng.xml -->
+        <suite>testng.xml</suite>
+        <!-- Passed to TestNG by Surefire (JUnit Platform configuration parameters, one per line) -->
+        <testng.parameters></testng.parameters>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.apache.logging.log4j</groupId>
+                <artifactId>log4j-bom</artifactId>
+                <version>${log4j.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- Framework (src/main/java) -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>${selenium.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.testng</groupId>
+            <artifactId>testng</artifactId>
+            <version>${testng.version}</version>
+        </dependency>
+        <dependency>
+            <!-- ExtentReports 5 (com.aventstack). The old com.relevantcodes 2.x line ended in 2017. -->
+            <groupId>com.aventstack</groupId>
+            <artifactId>extentreports</artifactId>
+            <version>${extentreports.version}</version>
+        </dependency>
+        <dependency>
+            <!-- Reads and writes .xlsx test data. poi-ooxml brings poi itself. -->
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+        </dependency>
+        <dependency>
+            <!-- Routes Selenium's and TestNG's SLF4J logging into Log4j 2 -->
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-slf4j2-impl</artifactId>
+        </dependency>
+
+        <!-- Tests (src/test/java) -->
+        <dependency>
+            <!-- Fluent assertions; TestNG 7.13 deprecates org.testng.Assert -->
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <version>${assertj.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <!-- Surefire 3.6+ runs TestNG through the JUnit Platform -->
+            <groupId>org.junit.support</groupId>
+            <artifactId>testng-engine</artifactId>
+            <version>${testng-engine.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>${maven-enforcer-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>enforce-build-environment</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[21,)</version>
+                                </requireJavaVersion>
+                                <requireMavenVersion>
+                                    <version>[3.9,)</version>
+                                </requireMavenVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <compilerArgs>
+                        <!--
+                            All warnings on, except this-escape: page objects call
+                            PageFactory.initElements(driver, this) in their constructor on purpose.
+                        -->
+                        <arg>-Xlint:all,-processing,-serial,-this-escape</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+                <configuration>
+                    <!--
+                        Surefire 3.6+ no longer reads testng.xml (suiteXmlFiles). Tests are found by
+                        class name and filtered by group; the suite file still runs with exec:exec.
+                    -->
+                    <groups>${groups}</groups>
+                    <properties>
+                        <configurationParameters>${testng.parameters}</configurationParameters>
+                    </properties>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- Runs a TestNG suite file the classic way: ./mvnw test-compile exec:exec -Dsuite=testng.xml -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec-maven-plugin.version}</version>
+                <configuration>
+                    <executable>java</executable>
+                    <classpathScope>test</classpathScope>
+                    <arguments>
+                        <argument>-classpath</argument>
+                        <classpath/>
+                        <argument>org.testng.TestNG</argument>
+                        <argument>-d</argument>
+                        <argument>${project.build.directory}/testng-output</argument>
+                        <argument>${suite}</argument>
+                    </arguments>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <!-- ./mvnw verify -Pno-browser : only the framework tests, for a machine with no browser -->
+            <id>no-browser</id>
+            <properties>
+                <groups>unit</groups>
+            </properties>
+        </profile>
+        <profile>
+            <!-- ./mvnw verify -Pparallel : test methods run three at a time, each with its own browser -->
+            <id>parallel</id>
+            <properties>
+                <testng.parameters>
+                    testng.parallel = methods
+                    testng.threadCount = 3
+                </testng.parameters>
+            </properties>
+        </profile>
+        <profile>
+            <!-- ./mvnw verify -Plive : the tests that use the public nopCommerce admin demo -->
+            <id>live</id>
+            <properties>
+                <groups>live</groups>
+            </properties>
+        </profile>
+    </profiles>
+</project>
