@@ -1,5 +1,19 @@
 # Changelog
 
+## Laptop files brought in (December 2026)
+
+- `reports/ExtentReporterNG` from the `laptop-files` branch (ExtentReports 5, `IReporter`) kept as a
+  second way to build the Extent report, attached in `testng.xml`, with `ExtentReporterNGTest`.
+- `docs/laptop-files.md` records every file of the laptop commit and where it went.
+- CI checks that the classic suite run writes both Extent reports (`suite-report.html` from the listener and
+  `extent-reporterng.html` from `ExtentReporterNG`) with entries for the suite's tests.
+- Edge starts with `--no-first-run --no-default-browser-check --disable-dev-shm-usage`, so a test's fresh profile
+  skips Edge's first-run setup and shared memory does not depend on a small `/dev/shm`.
+- The Linux Edge CI job starts Edge once before the tests. On a fresh runner the first Edge start was sometimes
+  very slow and that first browser then timed out on its first page ("Timed out receiving message from
+  renderer"), on master too; later starts were fast. The job also keeps the msedgedriver and Edge log and prints
+  it on failure. New `browser.args` setting (`BROWSER_ARGS`) adds browser arguments without a code change.
+
 ## Project folder flattened (December 2026)
 
 - The project files moved from the `Testautomationdemo/` subfolder to the repository root, so a clone opens

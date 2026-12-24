@@ -123,6 +123,23 @@ public final class DriverFactory {
     }
 
     private static Capabilities options(String browser, boolean headless) {
+        Capabilities options = baseOptions(browser, headless);
+        String extra = Config.get("browser.args");
+        if (!extra.isEmpty()) {
+            // browser.args (or BROWSER_ARGS) adds command-line arguments without a code change,
+            // for example to turn on the browser's own log while chasing a CI failure.
+            String[] args = extra.split("\\s+");
+            switch (options) {
+                case ChromeOptions o -> o.addArguments(args);
+                case EdgeOptions o -> o.addArguments(args);
+                case FirefoxOptions o -> o.addArguments(args);
+                default -> LOG.warn("browser.args is not supported for {}; ignored", browser);
+            }
+        }
+        return options;
+    }
+
+    private static Capabilities baseOptions(String browser, boolean headless) {
         return switch (browser) {
             case "chrome" -> {
                 ChromeOptions o = new ChromeOptions();
@@ -143,6 +160,12 @@ public final class DriverFactory {
                 if (headless) {
                     o.addArguments("--headless=new", "--window-size=1920,1080");
                 }
+                // Every session gets a brand-new Edge profile, so without these flags Edge runs its
+                // first-run setup (welcome page, default-browser check, offer to import another
+                // browser's data) on every start; a test has no use for it. /dev/shm is small on CI
+                // machines and in containers, so Edge writes shared memory to /tmp instead.
+                // (The slow first Edge start on a fresh Linux CI machine is handled in ci.yml.)
+                o.addArguments("--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage");
                 yield o;
             }
             case "safari" -> new SafariOptions();
