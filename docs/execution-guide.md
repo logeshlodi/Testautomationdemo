@@ -60,7 +60,7 @@ The Grid UI is at http://localhost:4444/ui. The compose file uses host networkin
 
 ## 6. CI
 
-`.github/workflows/ci.yml` runs on every push to `master`, every pull request, weekly on Mondays and on demand:
+`.github/workflows/ci.yml` runs on every push to `main`, every pull request, weekly on Mondays and on demand:
 
 - **test:** Ubuntu and Windows, Java 21 and 25, Chrome, Firefox and Edge, headless; plus the suite file on one job.
 - **parallel:** `-Pparallel`, the parallel and smoke suite files.

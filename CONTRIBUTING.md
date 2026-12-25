@@ -3,7 +3,7 @@
 This is a personal learning repo, but fixes and new examples are welcome.
 
 1. Open an issue first for anything bigger than a typo, so we agree on the idea.
-2. Branch from `master` and keep the change small and focused.
+2. Branch from `main` and keep the change small and focused.
 3. Run `./mvnw verify -Dheadless=true` and make sure it passes.
 4. New examples should run offline: add a page under `src/test/resources/practice-site` rather than depend on a public site. Put anything that needs the internet in the `live` group.
 5. Framework code goes in `src/main/java/com/qa`, tests in `src/test/java/com/qa`.
