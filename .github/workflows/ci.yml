@@ -4,7 +4,7 @@ name: CI
 # The practice pages are served from inside the test JVM, so no demo site is needed.
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
   schedule:
