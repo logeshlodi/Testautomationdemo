@@ -1,0 +1,41 @@
+name: Probe live sites (temporary)
+on:
+  push:
+    branches: [fix/live-sites]
+    paths: [".github/workflows/probe.yml"]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: pip install selenium==4.* >/dev/null
+      - name: Open each candidate page in headless Chrome
+        shell: python
+        run: |
+          import time
+          from selenium import webdriver
+          from selenium.webdriver.common.by import By
+          urls = [
+            "https://admin-demo.nopcommerce.com/login",
+            "https://demo.nopcommerce.com/register",
+            "https://demowebshop.tricentis.com/login",
+            "https://demowebshop.tricentis.com/register",
+            "https://opensource-demo.orangehrmlive.com/web/index.php/auth/login",
+            "https://automationexercise.com/login",
+            "https://practicetestautomation.com/practice-test-login/",
+          ]
+          for u in urls:
+              o = webdriver.ChromeOptions(); o.add_argument("--headless=new"); o.add_argument("--window-size=1366,900")
+              d = webdriver.Chrome(options=o); d.set_page_load_timeout(40)
+              try:
+                  d.get(u); time.sleep(8)
+                  src = d.page_source
+                  print("==", u, "| title:", repr(d.title), "| url:", d.current_url, "| len:", len(src))
+                  for m in ["challenge-platform","Just a moment","verify you are human","cf-turnstile","Email","Password","register-button","username","login-button"]:
+                      print("   ", m, m in src)
+              except Exception as e:
+                  print("==", u, "ERROR", type(e).__name__, str(e)[:200])
+              finally:
+                  d.quit()
