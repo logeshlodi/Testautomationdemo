@@ -1,42 +1,54 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Your store. Login</title><link rel="stylesheet" href="/style.css"></head>
+<head><meta charset="utf-8"><title>OrangeHRM</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-<h1>Admin area demo</h1>
-<p class="note">Practice copy of the nopCommerce admin login. Same ids (Email, Password), same messages.
-Default admin: admin@yourstore.com / admin (the public demo prints the same defaults).</p>
-<form id="login" novalidate>
-  <div class="message-error validation-summary-errors hidden">Login was unsuccessful. Please correct the errors and try again.
-    <ul><li>The credentials provided are incorrect</li></ul>
+<h5 class="oxd-text oxd-text--h5 orangehrm-login-title">Login</h5>
+<p class="note">Practice copy of the OrangeHRM open-source demo login
+(opensource-demo.orangehrmlive.com, Dec 2026). Same field names, classes and messages.
+Demo login: Admin / admin123 (the public demo prints the same).</p>
+<div class="orangehrm-login-error"></div>
+<form class="oxd-form" id="login" method="post" novalidate>
+  <div class="oxd-input-group" id="username-group">
+    <label>Username <input class="oxd-input" name="username" placeholder="Username" autocomplete="username"></label>
   </div>
-  <label>Email: <input type="email" id="Email" name="Email" autocomplete="username"></label>
-  <span id="Email-error" class="field-validation-error hidden"></span>
-  <label>Password: <input type="password" id="Password" name="Password" autocomplete="current-password"></label>
-  <button type="submit" class="button-1 login-button">Log in</button>
+  <div class="oxd-input-group" id="password-group">
+    <label>Password <input class="oxd-input" type="password" name="password" placeholder="Password" autocomplete="current-password"></label>
+  </div>
+  <button type="submit" class="oxd-button oxd-button--main orangehrm-login-button">Login</button>
 </form>
 <script>
+  // Like the real page, the messages are added to the page only when there is one to show.
   var form = document.getElementById('login');
+  function clearMessages() {
+    document.querySelectorAll('.oxd-alert, .oxd-input-field-error-message').forEach(function (el) { el.remove(); });
+  }
+  function required(groupId) {
+    var span = document.createElement('span');
+    span.className = 'oxd-text oxd-text--span oxd-input-field-error-message oxd-input-group__message';
+    span.textContent = 'Required';
+    document.getElementById(groupId).appendChild(span);
+  }
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    var summary = form.querySelector('.validation-summary-errors');
-    var emailError = document.getElementById('Email-error');
-    var email = document.getElementById('Email').value.trim();
-    var password = document.getElementById('Password').value;
-    summary.classList.add('hidden');
-    emailError.classList.add('hidden');
-
-    // A short delay, like a server round trip, so the tests need explicit waits.
+    clearMessages();
+    var username = form.username.value.trim();
+    var password = form.password.value;
+    if (username === '' || password === '') {
+      if (username === '') { required('username-group'); }
+      if (password === '') { required('password-group'); }
+      return;
+    }
+    // A short delay, like the server round trip, so the tests need explicit waits.
     setTimeout(function () {
-      if (email === '') {
-        emailError.textContent = 'Please enter your email';
-        emailError.classList.remove('hidden');
-      } else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-        emailError.textContent = 'Please enter a valid email address.';
-        emailError.classList.remove('hidden');
-      } else if (email.toLowerCase() === 'admin@yourstore.com' && password === 'admin') {
+      if (username.toLowerCase() === 'admin' && password === 'admin123') {
         location.href = 'dashboard.html';
       } else {
-        summary.classList.remove('hidden');
+        var alert = document.createElement('div');
+        alert.className = 'oxd-alert oxd-alert--error';
+        alert.setAttribute('role', 'alert');
+        alert.innerHTML = '<div class="oxd-alert-content oxd-alert-content--error">'
+            + '<p class="oxd-text oxd-text--p oxd-alert-content-text">Invalid credentials</p></div>';
+        document.querySelector('.orangehrm-login-error').appendChild(alert);
       }
     }, 300);
   });

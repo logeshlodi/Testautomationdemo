@@ -7,13 +7,16 @@ import java.util.Objects;
  *
  * <p>Why a builder: the form has many fields and most tests care about one or two. A builder
  * starts from sensible defaults, so a test only states what matters to it:
- * {@code Customer.builder().email("new@example.com").build()}. A constructor with eight
+ * {@code Customer.builder().email("new@example.com").build()}. A constructor with six
  * strings would be easy to call with two values swapped.
+ *
+ * <p>Dec 2026: the company and newsletter fields went, because the live register form the
+ * tests now use (Tricentis Demo Web Shop) has neither.
  *
  * @param gender "M", "F" or "" (not given)
  */
 public record Customer(String gender, String firstName, String lastName, String email,
-                       String company, boolean newsletter, String password, String confirmPassword) {
+                       String password, String confirmPassword) {
 
     public Customer {
         Objects.requireNonNull(email, "email");
@@ -29,8 +32,6 @@ public record Customer(String gender, String firstName, String lastName, String 
         private String firstName = "Test";
         private String lastName = "User";
         private String email = "test.user@example.com";
-        private String company = "";
-        private boolean newsletter;
         private String password = "Secret#2026";
         private String confirmPassword;
 
@@ -57,16 +58,6 @@ public record Customer(String gender, String firstName, String lastName, String 
             return this;
         }
 
-        public Builder company(String value) {
-            this.company = value;
-            return this;
-        }
-
-        public Builder newsletter(boolean value) {
-            this.newsletter = value;
-            return this;
-        }
-
         public Builder password(String value) {
             this.password = value;
             return this;
@@ -79,7 +70,7 @@ public record Customer(String gender, String firstName, String lastName, String 
         }
 
         public Customer build() {
-            return new Customer(gender, firstName, lastName, email, company, newsletter, password,
+            return new Customer(gender, firstName, lastName, email, password,
                     confirmPassword == null ? password : confirmPassword);
         }
     }

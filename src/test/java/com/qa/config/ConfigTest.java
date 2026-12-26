@@ -15,7 +15,7 @@ public class ConfigTest {
 
     @Test(groups = "unit")
     public void readsTheBundledFile() {
-        assertThat(Config.get("live.url")).startsWith("https://");
+        assertThat(Config.get("live.login.url")).startsWith("https://");
     }
 
     @Test(groups = "unit")

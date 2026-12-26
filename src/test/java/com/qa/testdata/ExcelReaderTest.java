@@ -37,7 +37,7 @@ public class ExcelReaderTest {
 
     @Test(groups = "unit")
     public void readsCellsByHeaderAndByIndex() {
-        assertThat(reader.getCellData("ValidLogin", "username", 2)).isEqualTo("admin@yourstore.com");
+        assertThat(reader.getCellData("ValidLogin", "username", 2)).isEqualTo("Admin");
         assertThat(reader.getCellData("ValidLogin", 0, 1)).isEqualTo("username");
     }
 
