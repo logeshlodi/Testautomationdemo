@@ -17,8 +17,9 @@ import com.sun.net.httpserver.HttpServer;
  * {@code src/test/resources/practice-site}.
  *
  * <p>Why: the nopCommerce admin demo this project was built on
- * is often behind a bot check, and any public demo can change or go offline. Local pages
- * keep the examples runnable offline and in CI, with the same locators the old sites had.
+ * is behind a bot check, and any public demo can change or go offline. Local pages
+ * keep the examples runnable offline and in CI, with the same locators as the live sites
+ * (Dec 2026: the OrangeHRM demo and the Tricentis Demo Web Shop, see {@link AppUrls}).
  * It binds to 127.0.0.1 on a free port, so nothing outside the machine can reach it.
  */
 public final class PracticeSite {

@@ -30,8 +30,9 @@ Scores are a reviewer's judgement against the goals of the modernization prompt,
 | Failure reporting | scratch failing test, not committed | failure and screenshot in the Extent report |
 | CI (GitHub Actions) | Ubuntu + Windows, Java 21 + 25, Chrome, Firefox, Edge, parallel, Grid | all green on the PRs |
 | Live nopCommerce demo | CI live job | the demo page is online (checked Dec 23, 2026) but answered CI's headless browser with a verification page; both live tests skip with that reason |
+| Live practice sites (Dec 26, 2026) | CI live job, `-Plive` | the flows moved to the OrangeHRM demo and the Tricentis Demo Web Shop; every browser test runs there, nothing skipped (see the PR "Make every example run on its live site") |
 
-What could not be validated: the live login against the real demo, because of its bot check. The flow is validated on the practice copy with the same ids and messages. Safari was not run (no macOS runner in the matrix).
+What could not be validated on Dec 23: the live login against the real nopCommerce demo, because of its bot check. Since Dec 26 the same flows run on live practice sites that CI can reach. Safari was not run (no macOS runner in the matrix).
 
 ## File-by-file review
 
@@ -106,7 +107,7 @@ Deprecated APIs replaced: `TimeUnit` timeouts (now `Duration`), Selenium 3 liste
 ## Risk report
 
 - **High:** the old Excel file with a personal-looking password is still in the git history, which is public. If it is a real password, change it wherever it is used. Removing it from history needs a history rewrite and a force push, which is the owner's decision.
-- **Medium:** the live demo's bot check means the real site is rarely tested from CI. The practice copy can drift from the real pages; compare them now and then.
+- **Medium:** a public practice site can add a bot check or change its pages (the nopCommerce demo did). The live job now fails on a skip, so that shows up; the local copies can drift from the live pages, and the live job is the check.
 - **Medium:** Docker host networking for the Grid works on Linux and recent Docker Desktop only.
 - **Low:** Excel files are binary and hard to review in pull requests.
 - **Low:** AssertJ soft assertions trigger a JDK 25 `Unsafe` warning from Byte Buddy (harmless today).
