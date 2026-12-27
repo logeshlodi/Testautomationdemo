@@ -14,7 +14,14 @@ import org.testng.annotations.Test;
 /**
  * Framework test (no browser) for ExcelReader. It works on a temporary copy of the workbook,
  * so the write methods never change the file in the repository.
+ *
+ * <p>Dec 2026: the "Parallel run (methods, 3 threads)" job runs test methods side by side, but
+ * every method here shares the {@code copy} and {@code reader} fields of one instance. One
+ * thread's {@code @AfterMethod} could close the workbook while another thread was still saving
+ * it ("document seems to have been closed already"). {@code singleThreaded = true} keeps this
+ * class's methods on one thread, while other classes still run in parallel.
  */
+@Test(singleThreaded = true)
 public class ExcelReaderTest {
 
     private Path copy;
