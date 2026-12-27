@@ -20,17 +20,17 @@ It is kept with the same structure; the report path now comes from `extent.repor
 `config.properties`. `ExtentReporterNGTest` checks it offline. Run both side by side:
 
 ```bash
-./mvnw test-compile exec:exec -Dsuite=testng.xml
+./mvnw test-compile exec:exec -Dsuite=suites/regression.xml
 ```
 
 ## What was in the commit
 
 | Laptop file | Where it went |
 |-------------|---------------|
-| `src/main/java/com/qa/ExtendsRep/ExtentReporterNG.java` (ExtentReports 2 -> 5) | `src/main/java/com/qa/reports/ExtentReporterNG.java`, kept as the second way above |
+| `src/main/java/com/qa/ExtendsRep/ExtentReporterNG.java` (ExtentReports 2 -> 5) | `src/main/java/io/github/logeshlodi/hybrid/reports/ExtentReporterNG.java`, kept as the second way above |
 | `src/main/java/com/qa/testdata/ExelReader.java` (`HSSFDateUtil` -> `DateUtil`) | Already covered: `testdata/ExcelReader` reads cells with `DataFormatter`, so no date utility is needed |
 | `src/bin/com/qa/config/config.properties` (OrangeHRM trial -> nopCommerce demo) | Already covered: `src/main/resources/config.properties` has the same public nopCommerce demo login |
-| `src/bin/com/qa/testdata/ExcelUtil.xlsx` | Not committed: it holds a login that is not a public demo value. The practice data is `src/test/resources/testdata/LoginData.xlsx` |
+| `src/bin/com/qa/testdata/ExcelUtil.xlsx` | Not committed: it holds a login that is not a public demo value. The practice data is `src/test/resources/testdata/login-data.xlsx` |
 | `pom.xml` | Compared with the modernized pom: nothing was missing (see below) |
 | `.gitignore`, `src/bin/.gitignore` | Already covered by the root `.gitignore` (`/target/`, `bin/`) |
 | `src/bin/**/*.class` (10), `target/**` (13, 3 of them deleted on the laptop) | Not committed: compiled output |
@@ -48,4 +48,4 @@ test data now live in `src/main/resources` and `src/test/resources`.
 | Selenium 4.26.0, TestNG 7.10.2, POI 5.3.0, ExtentReports 5.1.1, Log4j 2.24.3 | Selenium 4.55.0, TestNG 7.13.0, POI 6.0.1, ExtentReports 5.1.2, Log4j 2.26.1 |
 | WebDriverManager 5.9.3 | Not used: Selenium Manager in Selenium 4.6+ downloads the driver |
 | commons-io 2.17.0 | Not used by any class |
-| Surefire 3.2.5 with `testng.xml` | Surefire 3.7.0 by group, `testng.xml` runs with `exec:exec` |
+| Surefire 3.2.5 with `testng.xml` | Surefire 3.7.0 by group, `suites/regression.xml` runs with `exec:exec` |

@@ -2,6 +2,9 @@
 
 December 2026 modernization of Testautomationdemo (PRs #11, #12 and the phase 3 docs PR).
 
+Paths and class names here are as they were then. The later renames to the shared naming
+convention (`com.qa` to `io.github.logeshlodi.hybrid`, suite files into `suites/`) are in the CHANGELOG.
+
 ## Executive summary
 
 | Measure | Before (master 7e77909) | After |
