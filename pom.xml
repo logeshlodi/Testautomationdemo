@@ -42,9 +42,13 @@
             Test selection by TestNG group:
               unit   framework tests, no browser
               local  browser tests against the practice site bundled with the tests (no internet)
-              live   browser tests against the public nopCommerce admin demo (-Plive)
+              live   browser tests against the public practice sites (-Plive): the OrangeHRM demo
+                     for the admin login and dashboard, the Tricentis Demo Web Shop for the
+                     register form. Most browser tests are in both groups; "site" picks the copy.
         -->
         <groups>unit,local</groups>
+        <!-- Which copy of the pages the browser tests open: local or live (set by -Plive) -->
+        <site>local</site>
         <!-- Suite file for the exec:exec runner: ./mvnw test-compile exec:exec -Dsuite=testng.xml -->
         <suite>testng.xml</suite>
         <!-- Passed to TestNG by Surefire (JUnit Platform configuration parameters, one per line) -->
@@ -167,6 +171,9 @@
                         class name and filtered by group; the suite file still runs with exec:exec.
                     -->
                     <groups>${groups}</groups>
+                    <systemPropertyVariables>
+                        <site>${site}</site>
+                    </systemPropertyVariables>
                     <properties>
                         <configurationParameters>${testng.parameters}</configurationParameters>
                     </properties>
@@ -183,6 +190,8 @@
                     <arguments>
                         <argument>-classpath</argument>
                         <classpath/>
+                        <!-- -Plive runs a suite file on the live sites too -->
+                        <argument>-Dsite=${site}</argument>
                         <argument>org.testng.TestNG</argument>
                         <argument>-d</argument>
                         <argument>${project.build.directory}/testng-output</argument>
@@ -212,10 +221,14 @@
             </properties>
         </profile>
         <profile>
-            <!-- ./mvnw verify -Plive : the tests that use the public nopCommerce admin demo -->
+            <!--
+                ./mvnw verify -Plive : every browser test on the public practice sites
+                (OrangeHRM demo, Tricentis Demo Web Shop) instead of the local copies
+            -->
             <id>live</id>
             <properties>
                 <groups>live</groups>
+                <site>live</site>
             </properties>
         </profile>
     </profiles>

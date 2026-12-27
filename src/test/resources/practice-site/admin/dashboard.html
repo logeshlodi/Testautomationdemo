@@ -1,12 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Dashboard / nopCommerce administration</title><link rel="stylesheet" href="/style.css"></head>
+<head><meta charset="utf-8"><title>OrangeHRM</title><link rel="stylesheet" href="/style.css"></head>
 <body>
-<h1>Dashboard</h1>
-<nav><a class="logout" href="login.html">Logout</a></nav>
-<div class="card">
-  <div class="card-title">NopCommerce News</div>
-  <p>Practice copy of the dashboard card the original test checked.</p>
-</div>
+<header class="oxd-topbar-header">
+  <div class="oxd-topbar-header-breadcrumb">
+    <h6 class="oxd-text oxd-text--h6 oxd-topbar-header-breadcrumb-module">Dashboard</h6>
+  </div>
+  <span class="oxd-userdropdown-tab"><span class="oxd-userdropdown-name">Practice Admin</span></span>
+  <ul class="oxd-dropdown-menu hidden" role="menu">
+    <li><a href="#" role="menuitem" class="oxd-userdropdown-link">About</a></li>
+    <li><a href="login.html#logout" role="menuitem" class="oxd-userdropdown-link">Logout</a></li>
+  </ul>
+</header>
+<p class="note">Practice copy of the OrangeHRM demo dashboard: the header, the card titles and the
+user menu the tests use. On the real demo the cards load one by one after the page.</p>
+<div id="cards"></div>
+<script>
+  document.querySelector('.oxd-userdropdown-tab').addEventListener('click', function () {
+    document.querySelector('.oxd-dropdown-menu').classList.toggle('hidden');
+  });
+  // The cards arrive a moment after the page, like the real dashboard's widgets.
+  setTimeout(function () {
+    ['Time at Work', 'My Actions', 'Quick Launch', 'Buzz Latest Posts', 'Employees on Leave Today']
+      .forEach(function (name) {
+        var card = document.createElement('div');
+        card.className = 'card orangehrm-dashboard-widget';
+        card.innerHTML = '<div class="orangehrm-dashboard-widget-name"><p class="oxd-text oxd-text--p"></p></div>';
+        card.querySelector('p').textContent = name;
+        document.getElementById('cards').appendChild(card);
+      });
+  }, 300);
+</script>
 </body>
 </html>

@@ -15,21 +15,26 @@ import com.qa.pages.LoginPage;
 import com.qa.practice.AppUrls;
 
 /**
- * The same flow on the real, public nopCommerce admin demo (group "live": {@code ./mvnw verify -Plive}).
+ * Tests that only make sense on the real, public site (group "live": {@code ./mvnw verify -Plive}).
  *
  * <p>Why a separate group: a public demo can be slow, change its pages or put a bot check in
  * front of automated browsers. Keeping these tests apart means the everyday build never fails
- * for a reason outside the project. CI runs them in their own job that cannot block a merge.
+ * for a reason outside the project. CI runs the live group in its own job that cannot block a merge.
  *
- * <p>Two more real-world lessons:
+ * <p>Three more real-world lessons:
  * <ul>
+ *   <li>The login comes from configuration ({@code app.username}, {@code app.password}), not from
+ *       Excel: in a real project they are passed in from a CI secret.</li>
  *   <li>When the site answers with a "verify you are human" page instead of the login form,
  *       the test is <em>skipped</em> with that reason, not failed and not worked around. A
- *       skip says "not tested today"; a failure would wrongly say "the login is broken".</li>
+ *       skip says "not tested today"; a failure would wrongly say "the login is broken". The CI
+ *       live job then flags the skip, so "not tested" is never mistaken for "passed".</li>
  *   <li>A public site is the one place where a retry is fair, so these tests use RetryAnalyzer.</li>
  * </ul>
- * The title is "nopCommerce demo store. Login" today (it was "Your store. Login" in 2021),
- * so the test checks the stable part.
+ *
+ * <p>Dec 2026: this class used the nopCommerce admin demo, which showed every CI browser a Cloudflare
+ * "Just a moment..." page, so both tests were skipped on every run and nothing was really tested.
+ * It now uses the OrangeHRM open-source demo and the login that its login page prints.
  */
 public class LiveLoginPageTest extends TestBase {
 
@@ -37,7 +42,7 @@ public class LiveLoginPageTest extends TestBase {
     public void liveLoginPageLoads() {
         String title = openLiveLoginPage().validateLoginPageTitle();
 
-        assertThat(title).endsWith("Login");
+        assertThat(title).isEqualTo("OrangeHRM");
     }
 
     @Test(groups = "live", retryAnalyzer = RetryAnalyzer.class,
@@ -45,9 +50,9 @@ public class LiveLoginPageTest extends TestBase {
     public void liveAdminLoginOpensTheDashboard() {
         LoginPage page = openLiveLoginPage();
 
-        String title = page.login(Config.get("app.username"), Config.get("app.password")).getTitle();
+        String header = page.login(Config.get("app.username"), Config.get("app.password")).headerText();
 
-        assertThat(title).contains("Dashboard");
+        assertThat(header).isEqualTo("Dashboard");
     }
 
     private LoginPage openLiveLoginPage() {

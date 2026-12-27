@@ -22,6 +22,9 @@ import com.qa.testdata.ExcelReader;
  *       A test points at one with {@code dataProviderClass = DataReader.class}.</li>
  *   <li>The workbook used to hold a personal-looking password. It now holds only the demo
  *       site's published default admin login and made-up wrong values.</li>
+ *   <li>Dec 2026: the rows follow the OrangeHRM demo the login tests now use: its published login
+ *       (Admin / admin123, and "admin" to show the user name is not case sensitive), and wrong
+ *       logins with its messages ("Invalid credentials", "Required").</li>
  * </ul>
  */
 public final class DataReader {

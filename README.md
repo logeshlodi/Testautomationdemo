@@ -6,7 +6,7 @@
 ![TestNG 7.13](https://img.shields.io/badge/TestNG-7.13-orange)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A learning project for a **hybrid Selenium test automation framework**: Page Object Model, TestNG, test data from Excel (Apache POI), ExtentReports and a WebDriver event listener. It started in 2021 as an automation of the nopCommerce admin login and was modernized in December 2026 while keeping its original shape, so it still reads like the classic `TestBase` framework many teams start with, done the way it is done today.
+A learning project for a **hybrid Selenium test automation framework**: Page Object Model, TestNG, test data from Excel (Apache POI), ExtentReports and a WebDriver event listener. It started in 2021 as an automation of the nopCommerce admin login and was modernized in December 2026 (since then the tests use the OrangeHRM demo and the Tricentis Demo Web Shop, see [Sites under test](#sites-under-test)) while keeping its original shape, so it still reads like the classic `TestBase` framework many teams start with, done the way it is done today.
 
 Every changed class explains in its Javadoc **what changed and why**.
 
@@ -91,21 +91,33 @@ All commands run from the `Testautomationdemo` folder. On Windows use `mvnw.cmd`
 
 | What | Command |
 |---|---|
-| Everything offline (framework + browser tests) | `./mvnw verify` |
+| Every browser test on the live practice sites | `./mvnw verify -Plive` |
+| Everything offline (framework + browser tests on the local copies) | `./mvnw verify` |
 | Without a window | `./mvnw verify -Dheadless=true` |
 | No browser on the machine | `./mvnw verify -Pno-browser` |
 | Another browser | `./mvnw verify -Dbrowser=firefox` (or `edge`, `safari`) |
 | One class / one method | `./mvnw test -Dtest=LoginPageTest` / `-Dtest=LoginPageTest#loginPageHasTheStoreTitle` |
 | A group | `./mvnw verify -Dgroups=smoke` |
 | In parallel | `./mvnw verify -Pparallel` |
-| Live nopCommerce demo | `./mvnw verify -Plive` |
 | A suite file | `./mvnw test-compile exec:exec -Dsuite=testng-smoke.xml` |
 | On Selenium Grid | `docker compose up -d` then `./mvnw verify -Dgrid.url=http://localhost:4444` |
 | Cross-browser suite on the Grid | `GRID_URL=http://localhost:4444 ./mvnw test-compile exec:exec -Dsuite=testng-crossbrowser.xml` |
 
 `exec:exec` starts a separate Java process, so pass settings to it as environment variables (`BROWSER=firefox`, `HEADLESS=true`, `GRID_URL=...`), not `-D` flags.
 
-The local browser tests open a practice copy of the nopCommerce pages that the tests serve themselves on `127.0.0.1`. They need no internet. The live tests use the public demo, which sometimes answers automated browsers with a "verify you are human" page; the tests then skip with that reason.
+`-Plive` (or `-Dsite=live`) also works with a suite file: `./mvnw -Plive test-compile exec:exec -Dsuite=testng.xml`.
+
+## Sites under test
+
+Every browser test runs on a public practice site with `-Plive`, and on a local copy of that page by default. The local copies are served by the tests themselves on `127.0.0.1` with the same names, ids, classes and messages, so the everyday build needs no internet and is never broken by a site outside the project. CI runs both: the blocking jobs use the local copies, the `live` job runs every browser test on the live sites (it cannot block a merge, and it fails when a test is skipped).
+
+| Test class | Live site (`-Plive`) | Local copy |
+|---|---|---|
+| `LoginPageTest` (title, Excel logins, error messages) | [OrangeHRM demo](https://opensource-demo.orangehrmlive.com/) login and dashboard | `practice-site/admin/` |
+| `SignupPageTest` (Builder data, soft assertions) | [Tricentis Demo Web Shop](https://demowebshop.tricentis.com/register) register form | `practice-site/store/register.html` |
+| `LiveLoginPageTest` (config login, skip on a bot check, retry) | OrangeHRM demo only | none |
+
+Why these sites (December 2026): the project was written for the nopCommerce admin demo (admin-demo.nopcommerce.com) and nopCommerce's register page. Both now show every CI browser a Cloudflare "Just a moment..." page, so the live tests were skipped on every run and nothing really ran on a live site. The OrangeHRM demo is the best-known public admin-panel practice site and prints its demo login (Admin / admin123) on its login page; the Demo Web Shop runs on nopCommerce, so the register form kept its ids. `aCompleteFormRegisters` creates a practice account on the Demo Web Shop with a new made-up `@example.com` address each run.
 
 ## Reports and logs
 
@@ -126,7 +138,9 @@ The local browser tests open a practice copy of the nopCommerce pages that the t
 | `page.load.timeout.seconds` | `30` | Page load timeout |
 | `retry.max` | `1` | Retries for tests that use `RetryAnalyzer` |
 | `extent.report.path` | `target/extent-reports/extent-report.html` | Report file |
-| `live.url`, `app.username`, `app.password` | nopCommerce demo | Live tests (the demo prints these defaults publicly) |
+| `site` | `local` | `local` copies or `live` sites (`-Plive` sets `live`) |
+| `live.login.url`, `live.register.url` | OrangeHRM demo, Demo Web Shop | Live sites |
+| `app.username`, `app.password` | `Admin` / `admin123` | `LiveLoginPageTest` (the OrangeHRM demo prints this login publicly) |
 
 Real projects keep passwords out of the repository: pass them as `APP_PASSWORD` from a CI secret or a vault.
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## Live practice sites (December 2026)
+
+- The nopCommerce admin demo and storefront show every CI browser a Cloudflare "Just a moment..."
+  check, so the live job passed with both of its tests skipped and no test ever ran on a live site.
+- The admin login and dashboard (`LoginPage`, `HomePage`, `LoginPageTest`, `LiveLoginPageTest`) moved to
+  the OrangeHRM open-source demo; `LoginData.xlsx` holds its published demo login and its messages.
+- The register form (`SignupPage`, `SignupPageTest`) moved to the Tricentis Demo Web Shop, a nopCommerce
+  shop with the same ids; `Customer` lost `company` and `newsletter`, which that form does not have.
+- Every browser test is now in both the `local` and the `live` group; the `site` setting (`-Plive`
+  sets `live`) picks the live site or the local copy, and the local copies mirror the new live pages.
+- The CI live job runs every browser test on the live sites, lists each test in the job summary and
+  fails when a test is skipped.
+
 ## Laptop files brought in (December 2026)
 
 - `reports/ExtentReporterNG` from the `laptop-files` branch (ExtentReports 5, `IReporter`) kept as a

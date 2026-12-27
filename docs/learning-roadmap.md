@@ -24,7 +24,7 @@ Work through the steps in order. Each one names the file to read and the command
 | 18 | Parallel execution | `testng-parallel.xml`, `-Pparallel` | `./mvnw verify -Pparallel` |
 | 19 | Cross-browser | `testng-crossbrowser.xml`, `TestBase.setUp(browser)` | Run it on the Grid |
 | 20 | Docker and Selenium Grid | `docker-compose.yml` | `docker compose up -d`, open http://localhost:4444/ui |
-| 21 | Testing a live site | `testcase/LiveLoginPageTest.java` | `./mvnw verify -Plive` |
+| 21 | Testing a live site | `practice/AppUrls.java` (`site`), `testcase/LiveLoginPageTest.java` | `./mvnw verify -Plive` |
 | 22 | CI/CD | `.github/workflows/ci.yml` | Push a branch and read the run |
 | 23 | Enterprise framework thinking | [Enterprise perspective](enterprise-perspective.md) | Pick one "when not to use it" and argue it |
 | 24 | Interview questions | [Interview preparation](interview-prep.md) | Answer them out loud |

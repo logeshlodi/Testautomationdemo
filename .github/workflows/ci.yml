@@ -194,14 +194,19 @@ jobs:
           if-no-files-found: warn
 
   live:
-    # The public nopCommerce admin demo. It can be slow, down or behind a bot check,
-    # so this job never blocks a merge.
-    name: Live demo site (nopCommerce admin)
+    # Every browser test on the public practice sites (-Plive): the OrangeHRM demo for the admin
+    # login and dashboard, the Tricentis Demo Web Shop for the register form. A public site can be
+    # slow or down, so this job never blocks a merge. It does fail when a test was skipped: a skip
+    # means "not tested", and until Dec 2026 both live tests were skipped on every run (the
+    # nopCommerce demo used then shows CI browsers a Cloudflare check) while the job looked green.
+    name: Live practice sites (OrangeHRM, Demo Web Shop)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
     env:
       HEADLESS: "true"
+      # Public sites answer more slowly than the local copies.
+      EXPLICIT_WAIT_SECONDS: "20"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -209,8 +214,30 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - name: Run the live tests
+      - name: Run every browser test on the live sites
         run: ./mvnw -B -ntp verify -Plive
+      - name: Count the live results (fail on a skip or an empty run)
+        if: always()
+        shell: python
+        run: |
+          import glob, os, sys
+          import xml.etree.ElementTree as ET
+          rows, totals = [], {"passed": 0, "failed": 0, "skipped": 0}
+          for path in sorted(glob.glob("target/surefire-reports/TEST-*.xml")):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  result = ("failed" if case.find("failure") is not None or case.find("error") is not None
+                            else "skipped" if case.find("skipped") is not None else "passed")
+                  totals[result] += 1
+                  rows.append(f"| {case.get('classname')}.{case.get('name')} | {result} |")
+          lines = [f"### Live run: {sum(totals.values())} tests, {totals['passed']} passed, "
+                   f"{totals['failed']} failed, {totals['skipped']} skipped", "", "| Test | Result |", "|---|---|", *rows]
+          print("\n".join(lines))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("\n".join(lines) + "\n")
+          if not rows:
+              print("::error::no live test ran"); sys.exit(1)
+          if totals["skipped"]:
+              print(f"::error::{totals['skipped']} live test(s) skipped: not tested today"); sys.exit(1)
       - name: Upload Extent report
         if: always()
         uses: actions/upload-artifact@v7

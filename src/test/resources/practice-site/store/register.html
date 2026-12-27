@@ -1,60 +1,61 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Your store. Register</title><link rel="stylesheet" href="/style.css"></head>
+<head><meta charset="utf-8"><title>Demo Web Shop. Register</title><link rel="stylesheet" href="/style.css"></head>
 <body>
 <h1>Register</h1>
-<p class="note">Practice copy of the nopCommerce storefront "Register" form: same ids, same messages.</p>
+<p class="note">Practice copy of the Tricentis Demo Web Shop "Register" form
+(demowebshop.tricentis.com/register, Dec 2026, a nopCommerce shop): same ids, same messages.</p>
 <form id="register" novalidate>
   <fieldset>
     <legend>Your Personal Details</legend>
     <label><input type="radio" id="gender-male" name="Gender" value="M"> Male</label>
     <label><input type="radio" id="gender-female" name="Gender" value="F"> Female</label>
     <label>First name: <input type="text" id="FirstName" name="FirstName"></label>
-    <span id="FirstName-error" class="field-validation-error hidden"></span>
+    <span class="field-validation-valid" data-valmsg-for="FirstName"></span>
     <label>Last name: <input type="text" id="LastName" name="LastName"></label>
-    <span id="LastName-error" class="field-validation-error hidden"></span>
-    <label>Email: <input type="email" id="Email" name="Email"></label>
-    <span id="Email-error" class="field-validation-error hidden"></span>
-  </fieldset>
-  <fieldset>
-    <legend>Company Details</legend>
-    <label>Company name: <input type="text" id="Company" name="Company"></label>
-  </fieldset>
-  <fieldset>
-    <legend>Options</legend>
-    <label><input type="checkbox" id="Newsletter" name="Newsletter" checked> Newsletter</label>
+    <span class="field-validation-valid" data-valmsg-for="LastName"></span>
+    <label>Email: <input type="text" id="Email" name="Email"></label>
+    <span class="field-validation-valid" data-valmsg-for="Email"></span>
   </fieldset>
   <fieldset>
     <legend>Your Password</legend>
     <label>Password: <input type="password" id="Password" name="Password"></label>
-    <span id="Password-error" class="field-validation-error hidden"></span>
+    <span class="field-validation-valid" data-valmsg-for="Password"></span>
     <label>Confirm password: <input type="password" id="ConfirmPassword" name="ConfirmPassword"></label>
-    <span id="ConfirmPassword-error" class="field-validation-error hidden"></span>
+    <span class="field-validation-valid" data-valmsg-for="ConfirmPassword"></span>
   </fieldset>
-  <button type="submit" id="register-button" class="button-1 register-next-step-button">Register</button>
+  <input type="submit" id="register-button" class="button-1 register-next-step-button" value="Register" name="register-button">
 </form>
-<div class="registration-result-page hidden">
+<div class="page registration-result-page hidden">
   <div class="result">Your registration completed</div>
 </div>
 <script>
   var form = document.getElementById('register');
   function value(id) { return document.getElementById(id).value; }
+  // Like the shop's validation script: the message span swaps "field-validation-valid" for
+  // "field-validation-error" and gets an inner span with the text.
   function show(id, message) {
-    var el = document.getElementById(id + '-error');
-    el.textContent = message;
-    el.classList.remove('hidden');
+    var el = document.querySelector('[data-valmsg-for="' + id + '"]');
+    el.className = 'field-validation-error';
+    el.innerHTML = '<span for="' + id + '"></span>';
+    el.firstChild.textContent = message;
   }
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    form.querySelectorAll('.field-validation-error').forEach(function (el) { el.classList.add('hidden'); });
+    form.querySelectorAll('[data-valmsg-for]').forEach(function (el) {
+      el.className = 'field-validation-valid';
+      el.textContent = '';
+    });
     setTimeout(function () {
       var ok = true;
       if (value('FirstName').trim() === '') { show('FirstName', 'First name is required.'); ok = false; }
       if (value('LastName').trim() === '') { show('LastName', 'Last name is required.'); ok = false; }
       if (value('Email').trim() === '') { show('Email', 'Email is required.'); ok = false; }
-      else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value('Email').trim())) { show('Email', 'Please enter a valid email address.'); ok = false; }
-      if (value('Password').length < 6) { show('Password', 'Password must meet the following rules: must have at least 6 characters'); ok = false; }
-      if (value('ConfirmPassword') !== value('Password')) { show('ConfirmPassword', 'The password and confirmation password do not match.'); ok = false; }
+      else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value('Email').trim())) { show('Email', 'Wrong email'); ok = false; }
+      if (value('Password') === '') { show('Password', 'Password is required.'); ok = false; }
+      else if (value('Password').length < 6) { show('Password', 'The password should have at least 6 characters.'); ok = false; }
+      if (value('ConfirmPassword') === '') { show('ConfirmPassword', 'Password is required.'); ok = false; }
+      else if (value('ConfirmPassword') !== value('Password')) { show('ConfirmPassword', 'The password and confirmation password do not match.'); ok = false; }
       if (ok) {
         form.classList.add('hidden');
         document.querySelector('.registration-result-page').classList.remove('hidden');

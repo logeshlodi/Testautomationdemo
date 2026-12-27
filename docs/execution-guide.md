@@ -12,13 +12,13 @@ No Maven install is needed: `./mvnw` (macOS/Linux) and `mvnw.cmd` (Windows) down
 ## 2. Build and run
 
 ```bash
-./mvnw verify                      # framework tests + browser tests on the practice site
+./mvnw verify -Plive               # every browser test on the live practice sites
+./mvnw verify                      # framework tests + browser tests on the local copies
 ./mvnw verify -Dheadless=true      # same, no browser window
 ./mvnw verify -Pno-browser         # only the framework tests (no browser needed)
 ./mvnw verify -Dbrowser=edge       # another browser
 ./mvnw verify -Dgroups=smoke       # one group
 ./mvnw verify -Pparallel           # three tests at a time
-./mvnw verify -Plive               # the public nopCommerce demo
 ./mvnw test -Dtest=SignupPageTest  # one class
 ```
 
@@ -65,7 +65,7 @@ The Grid UI is at http://localhost:4444/ui. The compose file uses host networkin
 - **test:** Ubuntu and Windows, Java 21 and 25, Chrome, Firefox and Edge, headless; plus the suite file on one job.
 - **parallel:** `-Pparallel`, the parallel and smoke suite files.
 - **grid:** Selenium Grid in Docker Compose, all tests in Firefox, then the cross-browser suite.
-- **live:** the public demo, allowed to fail.
+- **live:** every browser test on the live practice sites (OrangeHRM demo, Tricentis Demo Web Shop) with `-Plive`; allowed to fail, but it fails on a skipped test and lists every test in the job summary.
 
 Reports are uploaded as artifacts on each job.
 
@@ -75,7 +75,8 @@ Reports are uploaded as artifacts on each job.
 |---|---|
 | `SessionNotCreatedException`, driver download fails | Selenium Manager cannot reach the internet. Behind a proxy set `HTTPS_PROXY`, or install the driver and put it on `PATH`. |
 | Tests time out only in CI | Headless window is small or the runner is slow. Headless runs use 1920x1080; raise `explicit.wait.seconds` if needed. |
-| Live tests are skipped | The demo showed a "verify you are human" page to the automated browser. That is the site's choice; the local tests cover the same flow. |
+| A live test is skipped | `LiveLoginPageTest` skips when the site shows a "verify you are human" page to the automated browser (that is the site's choice, not a bug). The CI live job fails on a skip, so it is not mistaken for a pass. If it keeps happening, move the flow to another practice site, as was done in Dec 2026 when the nopCommerce demo started doing it. |
+| `aCompleteFormRegisters` fails live with "The specified email already exists" | Each run makes a new address; if you changed the test to a fixed address, change it back. |
 | `No tests were executed` with `-Dtest=...` | Check the class name; with group filtering add `-Dgroups=local` or remove the filter. |
 | Grid tests cannot open `127.0.0.1` | The nodes are not on host networking. Use the compose file as is, on Linux or with Docker Desktop host networking. |
 | Edge fails to start on Linux | See the "Let Edge start" step in the CI file (sandbox permissions). |

@@ -15,8 +15,12 @@ import com.qa.practice.AppUrls;
  *
  * <p>What changed and why:
  * <ul>
- *   <li>They run against the practice copy of the nopCommerce admin login (group "local"), so they
- *       pass offline and in CI. {@link LiveLoginPageTest} runs the same flow on the real demo.</li>
+ *   <li>They run in both groups: "local" opens the practice copy of the admin login, so they pass
+ *       offline and in the everyday build; "live" ({@code ./mvnw verify -Plive}) opens the real
+ *       OrangeHRM demo. {@link AppUrls#login()} picks the copy.</li>
+ *   <li>Dec 2026: the flow moved from the nopCommerce admin demo, which shows CI browsers a
+ *       Cloudflare check, to the OrangeHRM demo. The title is "OrangeHRM", the dashboard card is
+ *       "Quick Launch" and the Excel rows hold OrangeHRM's published demo login and its messages.</li>
  *   <li>{@code priority} was used to order the tests. Tests should not depend on each other, and
  *       each one now starts its own browser, so the order no longer matters.</li>
  *   <li>The test no longer extends the page's parent or reads {@code driver} from a static field;
@@ -28,25 +32,25 @@ import com.qa.practice.AppUrls;
 public class LoginPageTest extends TestBase {
 
     private LoginPage openLoginPage() {
-        return new LoginPage(driver()).open(AppUrls.localLogin());
+        return new LoginPage(driver()).open(AppUrls.login());
     }
 
-    @Test(groups = {"local", "smoke"}, description = "The login page shows the store title")
+    @Test(groups = {"local", "live", "smoke"}, description = "The login page shows the product title")
     public void loginPageHasTheStoreTitle() {
         String title = openLoginPage().validateLoginPageTitle();
 
-        assertThat(title).isEqualTo("Your store. Login");
+        assertThat(title).isEqualTo("OrangeHRM");
     }
 
-    @Test(groups = {"local", "smoke"}, dataProvider = "validLogins", dataProviderClass = DataReader.class,
+    @Test(groups = {"local", "live", "smoke"}, dataProvider = "validLogins", dataProviderClass = DataReader.class,
             description = "A valid admin login from Excel opens the dashboard")
     public void validLoginOpensTheDashboard(String username, String password) {
         HomePage home = openLoginPage().login(username, password);
 
-        assertThat(home.newsCardTitle()).isEqualTo("NopCommerce News");
+        assertThat(home.quickLaunchCardTitle()).isEqualTo("Quick Launch");
     }
 
-    @Test(groups = {"local", "regression"}, dataProvider = "invalidLogins", dataProviderClass = DataReader.class,
+    @Test(groups = {"local", "live", "regression"}, dataProvider = "invalidLogins", dataProviderClass = DataReader.class,
             description = "A wrong login from Excel shows the expected error")
     public void invalidLoginShowsAnError(String username, String password, String expectedError) {
         LoginPage page = openLoginPage().loginExpectingError(username, password);

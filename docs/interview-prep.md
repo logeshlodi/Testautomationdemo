@@ -78,6 +78,7 @@ Questions follow the topics of this framework. Short model answers are given; sa
 
 - *What does a good UI test pipeline do?* Builds on every PR, runs fast offline tests on each change, runs browsers in a matrix, publishes reports as artifacts, keeps flaky external checks from blocking merges.
 - *Why `continue-on-error` for the live job?* A public demo being down is not a regression in this code.
+- *Why does the live job fail when a test is skipped?* A skip means "not tested". Here the nopCommerce demo put a bot check in front of CI for months: both live tests skipped, the job was green, and nothing was tested. Counting skips made that visible; the fix was to move the flows to practice sites CI can reach.
 
 ## Frequently asked
 

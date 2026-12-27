@@ -10,3 +10,8 @@ button { margin-top: 1rem; padding: 0.5rem 1.2rem; }
 .card-title { font-weight: 600; }
 .success { color: #067647; }
 .hidden { display: none; }
+/* Dec 2026: classes the OrangeHRM and Demo Web Shop copies use. */
+.oxd-alert-content-text, .oxd-input-field-error-message { color: #b42318; }
+.field-validation-valid { display: none; }
+.oxd-dropdown-menu { list-style: none; padding: 0; }
+.orangehrm-dashboard-widget-name p { font-weight: 600; margin: 0; }

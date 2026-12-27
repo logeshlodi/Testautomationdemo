@@ -11,13 +11,21 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import com.qa.model.Customer;
 
 /**
- * The store's "Register" page (nopCommerce field ids, practice copy in the tests).
+ * The store's "Register" page (Tricentis Demo Web Shop, practice copy in the tests).
  *
  * <p>This class was an empty placeholder. It now shows three page-object ideas the login page
- * does not: radio buttons and checkboxes, a method that takes a whole data object (built with
+ * does not: radio buttons, a method that takes a whole data object (built with
  * {@link Customer#builder()}), and reading several field errors at once for soft assertions.
+ *
+ * <p>Dec 2026: it was written for nopCommerce's register page, whose public demo now shows CI
+ * browsers a Cloudflare check. It moved to demowebshop.tricentis.com, a public practice shop
+ * that runs on nopCommerce too, so the ids (gender-male, FirstName, Email, register-button...)
+ * and the result page are the same. That shop's form has no Company field and no Newsletter
+ * check box, so those two steps went, and it says "Password is required." for an empty password.
  */
 public class SignupPage extends BasePage {
+
+    private static final By VISIBLE_ERROR = By.cssSelector(".field-validation-error");
 
     @FindBy(id = "gender-male")
     private WebElement genderMale;
@@ -34,12 +42,6 @@ public class SignupPage extends BasePage {
     @FindBy(id = "Email")
     private WebElement email;
 
-    @FindBy(id = "Company")
-    private WebElement company;
-
-    @FindBy(id = "Newsletter")
-    private WebElement newsletter;
-
     @FindBy(id = "Password")
     private WebElement password;
 
@@ -52,7 +54,8 @@ public class SignupPage extends BasePage {
     @FindBy(css = ".registration-result-page .result")
     private WebElement result;
 
-    @FindBy(css = ".field-validation-error:not(.hidden)")
+    /** Field messages; the shop swaps "field-validation-valid" for "field-validation-error" to show one. */
+    @FindBy(css = ".field-validation-error")
     private List<WebElement> fieldErrors;
 
     public SignupPage(WebDriver driver) {
@@ -75,17 +78,13 @@ public class SignupPage extends BasePage {
         type(firstName, customer.firstName());
         type(lastName, customer.lastName());
         type(email, customer.email());
-        type(company, customer.company());
-        if (newsletter.isSelected() != customer.newsletter()) {
-            click(newsletter);
-        }
         type(password, customer.password());
         type(confirmPassword, customer.confirmPassword());
         click(register);
-        // Wait for the server-style answer: either the result page or at least one field error.
+        // Wait for the answer: either the result page or at least one field error.
         wait.until(ExpectedConditions.or(
                 ExpectedConditions.visibilityOf(result),
-                ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".field-validation-error:not(.hidden)"))));
+                ExpectedConditions.visibilityOfElementLocated(VISIBLE_ERROR)));
         return this;
     }
 
@@ -95,10 +94,7 @@ public class SignupPage extends BasePage {
 
     /** Every visible field error, e.g. "First name is required.". Empty when there are none. */
     public List<String> fieldErrors() {
-        return fieldErrors.stream().map(WebElement::getText).map(String::trim).toList();
-    }
-
-    public boolean isNewsletterChecked() {
-        return newsletter.isSelected();
+        return fieldErrors.stream().filter(WebElement::isDisplayed)
+                .map(WebElement::getText).map(String::trim).filter(text -> !text.isEmpty()).toList();
     }
 }
