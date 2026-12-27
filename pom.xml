@@ -14,7 +14,7 @@
         so it reads like a small in-house framework that a team shares.
     -->
     <groupId>io.github.logeshlodi</groupId>
-    <artifactId>testautomationdemo</artifactId>
+    <artifactId>project-selenium-testng-hybrid</artifactId>
     <version>2.0.0-SNAPSHOT</version>
     <name>Testautomationdemo</name>
     <description>Hybrid Selenium framework: Page Object Model, TestNG, Excel data and ExtentReports</description>
@@ -49,8 +49,8 @@
         <groups>unit,local</groups>
         <!-- Which copy of the pages the browser tests open: local or live (set by -Plive) -->
         <site>local</site>
-        <!-- Suite file for the exec:exec runner: ./mvnw test-compile exec:exec -Dsuite=testng.xml -->
-        <suite>testng.xml</suite>
+        <!-- Suite file for the exec:exec runner: ./mvnw test-compile exec:exec -Dsuite=suites/regression.xml -->
+        <suite>suites/regression.xml</suite>
         <!-- Passed to TestNG by Surefire (JUnit Platform configuration parameters, one per line) -->
         <testng.parameters></testng.parameters>
     </properties>
@@ -180,7 +180,7 @@
                 </configuration>
             </plugin>
             <plugin>
-                <!-- Runs a TestNG suite file the classic way: ./mvnw test-compile exec:exec -Dsuite=testng.xml -->
+                <!-- Runs a TestNG suite file the classic way: ./mvnw test-compile exec:exec -Dsuite=suites/regression.xml -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>${exec-maven-plugin.version}</version>

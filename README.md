@@ -37,9 +37,9 @@ Every changed class explains in its Javadoc **what changed and why**.
 
 ```mermaid
 flowchart LR
-    T[Tests<br/>com.qa.testcase] --> B[TestBase]
+    T[Tests<br/>io.github.logeshlodi.hybrid.tests] --> B[TestBase]
     T --> P[Page objects<br/>LoginPage, HomePage, SignupPage]
-    T --> D[DataReader<br/>Excel data providers]
+    T --> D[LoginDataProviders<br/>Excel data providers]
     B --> F[DriverFactory<br/>ThreadLocal driver]
     F --> L[WebEventListener]
     F --> G{local browser<br/>or Selenium Grid}
@@ -55,9 +55,9 @@ flowchart LR
 ```
 Testautomationdemo/                 repository root, the Maven project
   pom.xml, mvnw, mvnw.cmd           build (Maven wrapper, no Maven install needed)
-  testng*.xml                       suite files: all, smoke, parallel, cross-browser
+  suites/                           suite files: regression (all), smoke, parallel, cross-browser
   docker-compose.yml                Selenium Grid: hub + Chrome, Firefox, Edge nodes
-  src/main/java/com/qa/
+  src/main/java/io/github/logeshlodi/hybrid/
     config/Config                   settings: config.properties, -D flags, env vars
     driver/DriverFactory            one browser per thread, local or Grid
     base/TestBase                   browser before each test, closed after
@@ -66,15 +66,15 @@ Testautomationdemo/                 repository root, the Maven project
     listeners/RetryAnalyzer         opt-in retry
     reports/                        ExtentManager, ExtentReportListener
     testdata/ExcelReader            read and write .xlsx
-    util/                           TestUtil (screenshots), WebEventListener
+    utils/                          TestUtils (screenshots), WebEventListener
   src/main/resources/               config.properties, log4j2.properties
-  src/test/java/com/qa/
-    testcase/                       LoginPageTest, SignupPageTest, LiveLoginPageTest
-    dataproviders/DataReader        Excel data providers
+  src/test/java/io/github/logeshlodi/hybrid/
+    tests/                          LoginPageTest, SignupPageTest, LiveLoginPageTest
+    dataproviders/                  LoginDataProviders (Excel data providers)
     practice/                       PracticeSite (local web server), AppUrls
-    config/, testdata/, util/       framework unit tests (no browser)
+    config/, testdata/, utils/      framework unit tests (no browser)
   src/test/resources/
-    testdata/LoginData.xlsx         ValidLogin and InvalidLogin sheets
+    testdata/login-data.xlsx        ValidLogin and InvalidLogin sheets
     practice-site/                  offline copies of the pages under test
 docs/                               learning roadmap, interview prep, guides, report
 ```
@@ -99,13 +99,13 @@ All commands run from the `Testautomationdemo` folder. On Windows use `mvnw.cmd`
 | One class / one method | `./mvnw test -Dtest=LoginPageTest` / `-Dtest=LoginPageTest#loginPageHasTheStoreTitle` |
 | A group | `./mvnw verify -Dgroups=smoke` |
 | In parallel | `./mvnw verify -Pparallel` |
-| A suite file | `./mvnw test-compile exec:exec -Dsuite=testng-smoke.xml` |
+| A suite file | `./mvnw test-compile exec:exec -Dsuite=suites/smoke.xml` |
 | On Selenium Grid | `docker compose up -d` then `./mvnw verify -Dgrid.url=http://localhost:4444` |
-| Cross-browser suite on the Grid | `GRID_URL=http://localhost:4444 ./mvnw test-compile exec:exec -Dsuite=testng-crossbrowser.xml` |
+| Cross-browser suite on the Grid | `GRID_URL=http://localhost:4444 ./mvnw test-compile exec:exec -Dsuite=suites/cross-browser.xml` |
 
 `exec:exec` starts a separate Java process, so pass settings to it as environment variables (`BROWSER=firefox`, `HEADLESS=true`, `GRID_URL=...`), not `-D` flags.
 
-`-Plive` (or `-Dsite=live`) also works with a suite file: `./mvnw -Plive test-compile exec:exec -Dsuite=testng.xml`.
+`-Plive` (or `-Dsite=live`) also works with a suite file: `./mvnw -Plive test-compile exec:exec -Dsuite=suites/regression.xml`.
 
 ## Sites under test
 
@@ -154,7 +154,7 @@ Real projects keep passwords out of the repository: pass them as `APP_PASSWORD` 
 
 - [Learning roadmap](docs/learning-roadmap.md): the topics in order, with the file to read for each.
 - [Interview preparation](docs/interview-prep.md): questions from beginner to advanced, scenarios, common mistakes.
-- [Enterprise perspective](docs/enterprise-perspective.md): why teams use each pattern, when not to, trade-offs.
+- [Enterprise perspective](docs/enterprise-notes.md): why teams use each pattern, when not to, trade-offs.
 - [Execution guide](docs/execution-guide.md): setup, commands, CI, Docker, troubleshooting.
 - [Validation report](docs/validation-report.md): what was checked, file-by-file changes, scores, risks.
 - [Laptop files](docs/laptop-files.md): the earlier laptop work, and the second way to build the Extent report.

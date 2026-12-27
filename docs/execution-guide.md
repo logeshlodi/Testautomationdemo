@@ -25,11 +25,11 @@ No Maven install is needed: `./mvnw` (macOS/Linux) and `mvnw.cmd` (Windows) down
 Suite files (classic TestNG runner, separate Java process, so settings go in environment variables):
 
 ```bash
-./mvnw test-compile exec:exec -Dsuite=testng.xml
-HEADLESS=true ./mvnw test-compile exec:exec -Dsuite=testng-parallel.xml
+./mvnw test-compile exec:exec -Dsuite=suites/regression.xml
+HEADLESS=true ./mvnw test-compile exec:exec -Dsuite=suites/parallel.xml
 ```
 
-On Windows PowerShell: `$env:HEADLESS="true"; .\mvnw.cmd test-compile exec:exec "-Dsuite=testng.xml"`.
+On Windows PowerShell: `$env:HEADLESS="true"; .\mvnw.cmd test-compile exec:exec "-Dsuite=suites/regression.xml"`.
 
 ## 3. Reports
 
@@ -39,14 +39,14 @@ On Windows PowerShell: `$env:HEADLESS="true"; .\mvnw.cmd test-compile exec:exec 
 | `target/surefire-reports/` | JUnit-style XML and text results for CI |
 | `target/testng-output/` | TestNG's own reports for suite-file runs |
 | `target/logs/test-automation.log` | Log4j log |
-| `target/screenshots/` | PNGs from `TestUtil.takeScreenshot` |
+| `target/screenshots/` | PNGs from `TestUtils.takeScreenshot` |
 
 ## 4. Selenium Grid with Docker
 
 ```bash
 docker compose up -d                                   # hub + Chrome, Firefox, Edge nodes
 ./mvnw verify -Dgrid.url=http://localhost:4444 -Dbrowser=firefox
-GRID_URL=http://localhost:4444 ./mvnw test-compile exec:exec -Dsuite=testng-crossbrowser.xml
+GRID_URL=http://localhost:4444 ./mvnw test-compile exec:exec -Dsuite=suites/cross-browser.xml
 docker compose down
 ```
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Renamed to the naming convention shared by all the learning repos: base package
+  `io.github.logeshlodi.hybrid` (was `com.qa`), `testcase` is now `tests` and `util` is now `utils`,
+  `TestUtil` is now `TestUtils` and `DataReader` is now `LoginDataProviders`, suite files moved to
+  `suites/` (`testng.xml` is now `suites/regression.xml`, plus `smoke.xml`, `parallel.xml` and
+  `cross-browser.xml`), the test data is `login-data.xlsx`, `docs/enterprise-perspective.md` is now
+  `docs/enterprise-notes.md`, and the artifactId is `project-selenium-testng-hybrid`. Behaviour and
+  the tests CI runs are unchanged.
+
 ## Live practice sites (December 2026)
 
 - The nopCommerce admin demo and storefront show every CI browser a Cloudflare "Just a moment..."

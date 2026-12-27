@@ -41,7 +41,7 @@ Questions follow the topics of this framework. Short model answers are given; sa
 - *How does Apache POI read a cell?* Workbook, sheet, row, cell. `DataFormatter` returns the text Excel shows.
 
 **Intermediate**
-- *Why put data providers in their own class?* Several tests can share them with `dataProviderClass` (`DataReader`).
+- *Why put data providers in their own class?* Several tests can share them with `dataProviderClass` (`LoginDataProviders`).
 - *What went wrong in the old reader?* It compared cell type names as strings, built dates by string concatenation (March became "21"), always returned "" for booleans, and leaked streams on errors.
 
 **Advanced**
