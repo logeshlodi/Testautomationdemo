@@ -16,7 +16,7 @@
     <groupId>io.github.logeshlodi</groupId>
     <artifactId>project-selenium-testng-hybrid</artifactId>
     <version>2.0.0-SNAPSHOT</version>
-    <name>Testautomationdemo</name>
+    <name>project-selenium-testng-hybrid</name>
     <description>Hybrid Selenium framework: Page Object Model, TestNG, Excel data and ExtentReports</description>
 
     <properties>

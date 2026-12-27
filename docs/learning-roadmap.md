@@ -1,6 +1,6 @@
 # Learning roadmap
 
-Work through the steps in order. Each one names the file to read and the command to run. All commands run in the `Testautomationdemo` folder.
+Work through the steps in order. Each one names the file to read and the command to run. All commands run in the `project-selenium-testng-hybrid` folder.
 
 | # | Topic | Read | Try |
 |---|---|---|---|

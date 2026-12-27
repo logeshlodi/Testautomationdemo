@@ -5,7 +5,7 @@
 1. Install a JDK 21 or newer (Temurin from adoptium.net, or your package manager). Check: `java -version`.
 2. Install Chrome, Firefox or Edge. Selenium Manager downloads the matching driver on the first run.
 3. Optional: Docker Desktop (or Docker Engine on Linux) for Selenium Grid.
-4. Clone the repo and open a terminal in the `Testautomationdemo` folder.
+4. Clone the repo and open a terminal in the `project-selenium-testng-hybrid` folder.
 
 No Maven install is needed: `./mvnw` (macOS/Linux) and `mvnw.cmd` (Windows) download Maven 3.10.3 the first time.
 
@@ -54,7 +54,7 @@ The Grid UI is at http://localhost:4444/ui. The compose file uses host networkin
 
 ## 5. IDE
 
-- **IntelliJ IDEA:** open the `Testautomationdemo` folder. Right-click a test class, a method or a `testng*.xml` file and choose Run. Set VM options such as `-Dbrowser=firefox` in the run configuration.
+- **IntelliJ IDEA:** open the `project-selenium-testng-hybrid` folder. Right-click a test class, a method or a `testng*.xml` file and choose Run. Set VM options such as `-Dbrowser=firefox` in the run configuration.
 - **Eclipse:** Import > Existing Maven Projects; install "TestNG for Eclipse" from the Marketplace.
 - **VS Code:** install the recommended extensions (Java Extension Pack, TestNG runner); the Testing view lists the tests.
 

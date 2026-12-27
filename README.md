@@ -1,6 +1,6 @@
-# Testautomationdemo
+# project-selenium-testng-hybrid
 
-[![CI](https://github.com/logeshlodi/Testautomationdemo/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/Testautomationdemo/actions/workflows/ci.yml)
+[![CI](https://github.com/logeshlodi/project-selenium-testng-hybrid/actions/workflows/ci.yml/badge.svg)](https://github.com/logeshlodi/project-selenium-testng-hybrid/actions/workflows/ci.yml)
 ![Java 21 | 25](https://img.shields.io/badge/Java-21%20%7C%2025-blue)
 ![Selenium 4.55](https://img.shields.io/badge/Selenium-4.55-43B02A)
 ![TestNG 7.13](https://img.shields.io/badge/TestNG-7.13-orange)
@@ -53,7 +53,7 @@ flowchart LR
 ## Folder structure
 
 ```
-Testautomationdemo/                 repository root, the Maven project
+project-selenium-testng-hybrid/                 repository root, the Maven project
   pom.xml, mvnw, mvnw.cmd           build (Maven wrapper, no Maven install needed)
   suites/                           suite files: regression (all), smoke, parallel, cross-browser
   docker-compose.yml                Selenium Grid: hub + Chrome, Firefox, Edge nodes
@@ -87,7 +87,7 @@ docs/                               learning roadmap, interview prep, guides, re
 
 ## Running tests
 
-All commands run from the `Testautomationdemo` folder. On Windows use `mvnw.cmd` instead of `./mvnw`.
+All commands run from the `project-selenium-testng-hybrid` folder. On Windows use `mvnw.cmd` instead of `./mvnw`.
 
 | What | Command |
 |---|---|
@@ -146,7 +146,7 @@ Real projects keep passwords out of the repository: pass them as `APP_PASSWORD` 
 
 ## IDE setup
 
-- **IntelliJ IDEA:** File > Open > the `Testautomationdemo` folder (it imports `pom.xml`). Run a test with the gutter icon or right-click a `testng*.xml` file.
+- **IntelliJ IDEA:** File > Open > the `project-selenium-testng-hybrid` folder (it imports `pom.xml`). Run a test with the gutter icon or right-click a `testng*.xml` file.
 - **Eclipse:** File > Import > Existing Maven Projects, then install the TestNG plugin. Eclipse files are no longer committed; Eclipse creates them from `pom.xml`.
 - **VS Code:** open the folder and install the recommended extensions (`.vscode/extensions.json`).
 
