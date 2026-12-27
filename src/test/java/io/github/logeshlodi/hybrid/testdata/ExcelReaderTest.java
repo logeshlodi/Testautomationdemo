@@ -15,6 +15,10 @@ import org.testng.annotations.Test;
  * Framework test (no browser) for ExcelReader. It works on a temporary copy of the workbook,
  * so the write methods never change the file in the repository.
  */
+// Each method works on its own temporary copy held in the fields below. The parallel profile
+// runs methods of one class on several threads that share this instance, so the class runs
+// its methods on one thread to keep one method's cleanup from closing another's workbook.
+@Test(singleThreaded = true)
 public class ExcelReaderTest {
 
     private Path copy;
