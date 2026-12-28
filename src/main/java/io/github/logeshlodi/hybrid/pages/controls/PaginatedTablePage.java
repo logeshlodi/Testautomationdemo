@@ -47,8 +47,12 @@ public class PaginatedTablePage extends BasePage {
 
     /** The total from the info line: 47 in "Showing 1 to 5 of 47 entries". */
     public int totalEntries() {
-        String[] words = info().split("\\s+");
-        return Integer.parseInt(words[words.length - 2]);
+        // Only the line itself: its parent also holds the page buttons ("... 9 10 Next").
+        java.util.regex.Matcher total = java.util.regex.Pattern.compile("of (\\d+) entries").matcher(info());
+        if (!total.find()) {
+            throw new IllegalStateException("No total in the table's info line");
+        }
+        return Integer.parseInt(total.group(1));
     }
 
     public List<String> namesOnThisPage() {

@@ -22,7 +22,8 @@ public class AlertsPage extends BasePage {
 
     public AlertsPage open(String url) {
         driver.get(url);
-        wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("result")));
+        // #result is empty, so invisible, until a dialog has been answered: wait for a button instead.
+        wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector("button[onclick='jsAlert()']")));
         return this;
     }
 

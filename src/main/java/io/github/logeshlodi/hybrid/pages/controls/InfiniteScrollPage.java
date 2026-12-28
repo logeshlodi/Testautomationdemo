@@ -37,8 +37,13 @@ public class InfiniteScrollPage extends BasePage {
     /** Scrolls to the bottom with JavaScript and waits until a new paragraph is added. */
     public InfiniteScrollPage scrollToBottomAndWaitForMore() {
         int before = paragraphs();
-        ((JavascriptExecutor) driver).executeScript("window.scrollTo(0, document.body.scrollHeight);");
-        wait.until(d -> paragraphs() > before);
+        // Scroll again on every check: when the page is no taller than the window, one scroll fires
+        // no "scroll" event, and the page only loads more on that event.
+        wait.until(d -> {
+            ((JavascriptExecutor) d).executeScript("window.scrollTo(0, document.body.scrollHeight);"
+                    + "window.dispatchEvent(new Event('scroll'));");
+            return paragraphs() > before;
+        });
         return this;
     }
 
