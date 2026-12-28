@@ -207,9 +207,11 @@ jobs:
     # slow or down, so this job never blocks a merge. It does fail when a test was skipped: a skip
     # means "not tested", and until Dec 2026 both live tests were skipped on every run (the
     # nopCommerce demo used then shows CI browsers a Cloudflare check) while the job looked green.
-    name: Live practice sites (OrangeHRM, Demo Web Shop)
+    # Dec 2026: the controls examples (tests/controls, one test of every common web control on
+    # the-internet, selenium.dev, jQuery UI demos, LetCode and Test Pages) are in group "live" too.
+    name: Live practice sites (OrangeHRM, Demo Web Shop, controls)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     continue-on-error: true
     env:
       HEADLESS: "true"
@@ -224,21 +226,37 @@ jobs:
           cache: maven
       - name: Run every browser test on the live sites
         run: ./mvnw -B -ntp verify -Plive
+      - name: Run the controls suite file the classic TestNG way
+        env:
+          EXTENT_REPORT_PATH: target/extent-reports/controls-suite.html
+        run: ./mvnw -B -ntp -DskipTests test-compile exec:exec -Dsuite=suites/controls.xml
       - name: Count the live results (fail on a skip or an empty run)
         if: always()
         shell: python
         run: |
           import glob, os, sys
           import xml.etree.ElementTree as ET
-          rows, totals = [], {"passed": 0, "failed": 0, "skipped": 0}
+          import re
+          rows, totals, cases = [], {"passed": 0, "failed": 0, "skipped": 0, "retried": 0}, []
           for path in sorted(glob.glob("target/surefire-reports/TEST-*.xml")):
               for case in ET.parse(path).getroot().iter("testcase"):
                   result = ("failed" if case.find("failure") is not None or case.find("error") is not None
                             else "skipped" if case.find("skipped") is not None else "passed")
-                  totals[result] += 1
-                  rows.append(f"| {case.get('classname')}.{case.get('name')} | {result} |")
-          lines = [f"### Live run: {sum(totals.values())} tests, {totals['passed']} passed, "
-                   f"{totals['failed']} failed, {totals['skipped']} skipped", "", "| Test | Result |", "|---|---|", *rows]
+                  cases.append((f"{case.get('classname')}.{case.get('name')}", result))
+          # TestNG reports a retried attempt as "skipped" and runs the test again as name[n+1]. Such a
+          # skip is a retry, not "not tested": it is listed as retried, and the later attempt counts.
+          def split(name):
+              m = re.match(r"^(.*)\[(\d+)\]$", name)
+              return (m.group(1), int(m.group(2))) if m else (name, -1)
+          for name, result in cases:
+              base, index = split(name)
+              if result == "skipped" and any(split(other)[0] == base and split(other)[1] > index for other, _ in cases):
+                  result = "retried"
+              totals[result] += 1
+              rows.append(f"| {name} | {result} |")
+          lines = [f"### Live run: {totals['passed'] + totals['failed'] + totals['skipped']} tests, {totals['passed']} passed, "
+                   f"{totals['failed']} failed, {totals['skipped']} skipped ({totals['retried']} retried attempts)",
+                   "", "| Test | Result |", "|---|---|", *rows]
           print("\n".join(lines))
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
               summary.write("\n".join(lines) + "\n")

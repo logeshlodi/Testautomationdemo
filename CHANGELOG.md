@@ -3,6 +3,13 @@
 ## Unreleased
 
 ### Added
+- Controls examples: a page object (`pages/controls/`, 29 classes) and tests (`tests/controls/`, 9
+  classes, 53 test runs) for every common web control and browser feature, on the-internet,
+  Selenium's test pages, jQuery UI demos, LetCode and Test Pages. Excel data in
+  `controls-data.xlsx` (`ControlDataProviders`, checked by `ControlDataProvidersTest`), site
+  addresses in `config.properties` (`ControlUrls`), CDP features in `utils/BrowserFeatures`, a
+  `suites/controls.xml` suite and [docs/controls.md](docs/controls.md). They are in groups `live` and
+  `controls`, so CI's live job runs them; the offline build is unchanged.
 - `config/Settings`: the settings as types (browser enum, durations, a checked Grid URL), read before a
   browser starts; every problem is reported at once. New `driver.target` key (`local` or `grid`); a
   `grid.url` alone still means grid. `DriverFactory` and `BasePage` use it. `SettingsTest` covers it.
