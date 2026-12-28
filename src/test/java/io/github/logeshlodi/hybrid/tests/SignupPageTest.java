@@ -2,8 +2,6 @@ package io.github.logeshlodi.hybrid.tests;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.UUID;
-
 import org.assertj.core.api.SoftAssertions;
 import org.testng.annotations.Test;
 
@@ -11,9 +9,10 @@ import io.github.logeshlodi.hybrid.base.TestBase;
 import io.github.logeshlodi.hybrid.model.Customer;
 import io.github.logeshlodi.hybrid.pages.SignupPage;
 import io.github.logeshlodi.hybrid.practice.AppUrls;
+import io.github.logeshlodi.hybrid.testdata.CustomerFactory;
 
 /**
- * Signup form: the Builder pattern for test data and soft assertions.
+ * Signup form: test data from a factory and soft assertions.
  *
  * <p>Soft assertions collect every failed check and report them together at the end
  * ({@code assertAll}), so one run tells you about all the wrong field messages, not just the
@@ -25,6 +24,9 @@ import io.github.logeshlodi.hybrid.practice.AppUrls;
  * keeps every account it registers, so the complete form uses a new made-up address on the
  * reserved example.com domain each run (no mail is ever delivered there); the same address twice
  * would get "The specified email already exists".
+ *
+ * <p>Dec 2026: the data comes from {@link CustomerFactory} (Datafaker names, unique example.com
+ * addresses, a logged seed), so each test asks for the kind of customer it needs.
  */
 public class SignupPageTest extends TestBase {
 
@@ -34,8 +36,7 @@ public class SignupPageTest extends TestBase {
 
     @Test(groups = {"local", "live", "smoke"}, description = "A complete form registers the customer")
     public void aCompleteFormRegisters() {
-        String email = "practice." + UUID.randomUUID().toString().substring(0, 12) + "@example.com";
-        Customer customer = Customer.builder().email(email).build();
+        Customer customer = CustomerFactory.valid();
 
         SignupPage page = openSignupPage().register(customer);
 
@@ -44,7 +45,7 @@ public class SignupPageTest extends TestBase {
 
     @Test(groups = {"local", "live", "regression"}, description = "An empty form shows every required-field message")
     public void anEmptyFormShowsEveryMessage() {
-        Customer empty = Customer.builder().gender("").firstName("").lastName("").email("").password("").build();
+        Customer empty = CustomerFactory.blank();
 
         SignupPage page = openSignupPage().register(empty);
 
@@ -58,7 +59,7 @@ public class SignupPageTest extends TestBase {
 
     @Test(groups = {"local", "live", "regression"}, description = "Different passwords are rejected")
     public void passwordsMustMatch() {
-        Customer customer = Customer.builder().confirmPassword("Something#Else1").build();
+        Customer customer = CustomerFactory.withMismatchedPasswords();
 
         SignupPage page = openSignupPage().register(customer);
 

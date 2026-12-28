@@ -21,6 +21,7 @@ import org.openqa.selenium.safari.SafariOptions;
 import org.openqa.selenium.support.events.EventFiringDecorator;
 
 import io.github.logeshlodi.hybrid.config.Config;
+import io.github.logeshlodi.hybrid.config.Settings;
 import io.github.logeshlodi.hybrid.utils.WebEventListener;
 
 /**
@@ -37,6 +38,9 @@ import io.github.logeshlodi.hybrid.utils.WebEventListener;
  *   <li>The browser is wrapped with {@link EventFiringDecorator} so {@link WebEventListener}
  *       really receives events. Before, the listener class existed but was never registered.</li>
  *   <li>{@code grid.url} runs the same tests on a Selenium Grid or a cloud provider.</li>
+ *   <li>Dec 2026: settings come typed and checked from {@link Settings}, so a typo in the browser,
+ *       a timeout or the Grid address stops the run with a clear message before a browser starts,
+ *       and {@code driver.target=local|grid} says where the browser runs.</li>
  * </ul>
  */
 public final class DriverFactory {
@@ -48,33 +52,37 @@ public final class DriverFactory {
     private DriverFactory() {
     }
 
-    /** Starts a browser for the current thread, using browser, headless and grid.url from Config. */
+    /** Starts a browser for the current thread, using browser, headless and target from Settings. */
     public static WebDriver start() {
         return start("");
     }
 
     /**
-     * Starts the given browser for the current thread. An empty name means "use Config".
+     * Starts the given browser for the current thread. An empty name means "use Settings".
      * A TestNG suite file passes the name with a {@code <parameter name="browser">}, which is how
      * one suite runs the same tests in Chrome, Firefox and Edge (see suites/cross-browser.xml).
      */
     public static WebDriver start(String browserName) {
+        Settings settings = Settings.current();
         String browser = browserName == null || browserName.isBlank()
-                ? Config.get("browser", "chrome").toLowerCase(Locale.ROOT)
-                : browserName.trim().toLowerCase(Locale.ROOT);
+                ? settings.browser().id()
+                : Settings.Browser.parse(browserName).id();
         BROWSER.set(browser);
-        boolean headless = Config.getBoolean("headless", false);
-        String gridUrl = Config.get("grid.url");
+        boolean headless = settings.headless();
+        String where = settings.gridUrl().map(uri -> " on " + uri).orElse("");
 
         Capabilities options = options(browser, headless);
-        WebDriver raw = gridUrl.isEmpty() ? local(browser, options) : remote(gridUrl, options);
+        WebDriver raw = switch (settings.target()) {
+            case LOCAL -> local(browser, options);
+            case GRID -> remote(settings.gridUrl().orElseThrow(), options);
+        };
         WebDriver driver = new EventFiringDecorator<>(new WebEventListener()).decorate(raw);
 
         try {
             // Explicit waits (WebDriverWait in BasePage) do the waiting. Mixing them with an implicit
             // wait makes timeouts add up in surprising ways, so the implicit wait stays at zero.
             driver.manage().timeouts().implicitlyWait(Duration.ZERO);
-            driver.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(Config.getInt("page.load.timeout.seconds", 30)));
+            driver.manage().timeouts().pageLoadTimeout(settings.pageLoad());
             // No deleteAllCookies(): the old code called it, but every test now gets a brand-new browser
             // profile with no cookies, and on a fresh Edge session the call itself could time out.
             if (!headless) {
@@ -85,7 +93,7 @@ public final class DriverFactory {
             raw.quit();
             throw e;
         }
-        LOG.info("Started {}{}{}", browser, headless ? " (headless)" : "", gridUrl.isEmpty() ? "" : " on " + gridUrl);
+        LOG.info("Started {}{}{}", browser, headless ? " (headless)" : "", where);
         DRIVER.set(driver);
         return driver;
     }
@@ -184,9 +192,9 @@ public final class DriverFactory {
         };
     }
 
-    private static WebDriver remote(String gridUrl, Capabilities options) {
+    private static WebDriver remote(URI gridUrl, Capabilities options) {
         try {
-            return new RemoteWebDriver(URI.create(gridUrl).toURL(), options);
+            return new RemoteWebDriver(gridUrl.toURL(), options);
         } catch (MalformedURLException e) {
             throw new IllegalArgumentException("grid.url is not a valid URL: " + gridUrl, e);
         }

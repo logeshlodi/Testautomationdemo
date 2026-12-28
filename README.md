@@ -16,7 +16,8 @@ Every changed class explains in its Javadoc **what changed and why**.
 - Page objects with PageFactory, explicit waits and fluent methods.
 - Data-driven tests from Excel with TestNG data providers.
 - Reporting with ExtentReports 5, logging with Log4j 2, a Selenium 4 `WebDriverListener`.
-- Configuration from a file, overridden by `-D` flags or environment variables.
+- Configuration from a file, overridden by `-D` flags or environment variables, then checked as typed settings that fail fast with one clear message.
+- Test data from a factory: realistic made-up customers (Datafaker), unique safe e-mail addresses, a seed to repeat a run's data.
 - Groups (smoke, regression), soft assertions, retry, parallel and cross-browser runs, Selenium Grid in Docker, CI with GitHub Actions.
 
 ## Technology stack
@@ -30,6 +31,7 @@ Every changed class explains in its Javadoc **what changed and why**.
 | ExtentReports | 5.1.2 | HTML report |
 | Apache POI | 6.0.1 | Excel test data |
 | AssertJ | 3.27.7 | Assertions, soft assertions |
+| Datafaker | 3.0.0 | Made-up test data in `CustomerFactory` |
 | Log4j 2 | 2.26.1 | Logging |
 | Selenium Grid | 4.55.0 Docker images | Remote and cross-browser runs |
 
@@ -42,12 +44,14 @@ flowchart LR
     T --> D[LoginDataProviders<br/>Excel data providers]
     B --> F[DriverFactory<br/>ThreadLocal driver]
     F --> L[WebEventListener]
-    F --> G{local browser<br/>or Selenium Grid}
+    F --> G{driver.target: local browser<br/>or Selenium Grid}
     P --> BP[BasePage<br/>explicit waits]
     D --> X[ExcelReader<br/>Apache POI]
     B --> R[ExtentReportListener<br/>ExtentReports 5]
-    C[Config<br/>file, -D, env] --> F
-    C --> BP
+    C[Config<br/>file, -D, env] --> S[Settings<br/>typed, checked]
+    S --> F
+    S --> BP
+    T --> CF[CustomerFactory<br/>Datafaker data]
 ```
 
 ## Folder structure
@@ -59,6 +63,7 @@ project-selenium-testng-hybrid/                 repository root, the Maven proje
   docker-compose.yml                Selenium Grid: hub + Chrome, Firefox, Edge nodes
   src/main/java/io/github/logeshlodi/hybrid/
     config/Config                   settings: config.properties, -D flags, env vars
+    config/Settings                 the same settings typed and checked; target local or grid
     driver/DriverFactory            one browser per thread, local or Grid
     base/TestBase                   browser before each test, closed after
     pages/                          BasePage, LoginPage, HomePage, SignupPage
@@ -66,6 +71,7 @@ project-selenium-testng-hybrid/                 repository root, the Maven proje
     listeners/RetryAnalyzer         opt-in retry
     reports/                        ExtentManager, ExtentReportListener
     testdata/ExcelReader            read and write .xlsx
+    testdata/CustomerFactory        made-up signup data (Datafaker), seedable
     utils/                          TestUtils (screenshots), WebEventListener
   src/main/resources/               config.properties, log4j2.properties
   src/test/java/io/github/logeshlodi/hybrid/
@@ -101,7 +107,7 @@ All commands run from the `project-selenium-testng-hybrid` folder. On Windows us
 | In parallel | `./mvnw verify -Pparallel` |
 | A suite file | `./mvnw test-compile exec:exec -Dsuite=suites/smoke.xml` |
 | Only the end-of-run ExtentReporterNG report | `./mvnw test-compile exec:exec -Dsuite=suites/extent-reporterng.xml` |
-| On Selenium Grid | `docker compose up -d` then `./mvnw verify -Dgrid.url=http://localhost:4444` |
+| On Selenium Grid | `docker compose up -d` then `./mvnw verify -Ddriver.target=grid -Dgrid.url=http://localhost:4444` (a `grid.url` alone also means grid) |
 | Cross-browser suite on the Grid | `GRID_URL=http://localhost:4444 ./mvnw test-compile exec:exec -Dsuite=suites/cross-browser.xml` |
 
 `exec:exec` starts a separate Java process, so pass settings to it as environment variables (`BROWSER=firefox`, `HEADLESS=true`, `GRID_URL=...`), not `-D` flags.
@@ -115,7 +121,7 @@ Every browser test runs on a public practice site with `-Plive`, and on a local 
 | Test class | Live site (`-Plive`) | Local copy |
 |---|---|---|
 | `LoginPageTest` (title, Excel logins, error messages) | [OrangeHRM demo](https://opensource-demo.orangehrmlive.com/) login and dashboard | `practice-site/admin/` |
-| `SignupPageTest` (Builder data, soft assertions) | [Tricentis Demo Web Shop](https://demowebshop.tricentis.com/register) register form | `practice-site/store/register.html` |
+| `SignupPageTest` (factory data, soft assertions) | [Tricentis Demo Web Shop](https://demowebshop.tricentis.com/register) register form | `practice-site/store/register.html` |
 | `LiveLoginPageTest` (config login, skip on a bot check, retry) | OrangeHRM demo only | none |
 
 Why these sites (December 2026): the project was written for the nopCommerce admin demo (admin-demo.nopcommerce.com) and nopCommerce's register page. Both now show every CI browser a Cloudflare "Just a moment..." page, so the live tests were skipped on every run and nothing really ran on a live site. The OrangeHRM demo is the best-known public admin-panel practice site and prints its demo login (Admin / admin123) on its login page; the Demo Web Shop runs on nopCommerce, so the register form kept its ids. `aCompleteFormRegisters` creates a practice account on the Demo Web Shop with a new made-up `@example.com` address each run.
@@ -134,16 +140,20 @@ Why these sites (December 2026): the project was written for the nopCommerce adm
 |---|---|---|
 | `browser` | `chrome` | chrome, firefox, edge or safari |
 | `headless` | `false` | Run without a window |
+| `driver.target` | empty | `local` or `grid`; empty means grid when `grid.url` is set |
 | `grid.url` | empty | Selenium Grid or cloud hub URL |
 | `explicit.wait.seconds` | `10` | Explicit wait timeout |
 | `page.load.timeout.seconds` | `30` | Page load timeout |
 | `retry.max` | `1` | Retries for tests that use `RetryAnalyzer` |
+| `data.seed` | empty | Seed for `CustomerFactory`; empty picks one and logs it |
 | `extent.report.path` | `target/extent-reports/extent-report.html` | Report file |
 | `site` | `local` | `local` copies or `live` sites (`-Plive` sets `live`) |
 | `live.login.url`, `live.register.url` | OrangeHRM demo, Demo Web Shop | Live sites |
 | `app.username`, `app.password` | `Admin` / `admin123` | `LiveLoginPageTest` (the OrangeHRM demo prints this login publicly) |
 
 Real projects keep passwords out of the repository: pass them as `APP_PASSWORD` from a CI secret or a vault.
+
+`Settings` reads these keys as types before a browser starts. A typo stops the run at once with every problem listed, for example `-Dbrowser=chorme -Dheadless=yes` gives "The settings have 2 problem(s)" and names both.
 
 ## IDE setup
 
@@ -170,6 +180,12 @@ Real projects keep passwords out of the repository: pass them as `APP_PASSWORD` 
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## Credits
+
+The typed settings with a local or Grid target, and the Datafaker data factory, follow ideas from the
+bookmarked [selenium-java-lean-test-architecture](https://github.com/eliasnogueira/selenium-java-lean-test-architecture)
+by Elias Nogueira (MIT licence). The code here was written fresh for this project.
 
 ## License
 

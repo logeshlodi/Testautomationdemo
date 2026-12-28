@@ -66,6 +66,15 @@ Questions follow the topics of this framework. Short model answers are given; sa
 
 - *How do you run the same suite on dev and staging?* Externalized config overridden by environment (`Config`: `-D`, env var, file).
 - *Where do credentials go?* CI secrets or a vault, read from environment variables. Never in code, properties files or Excel in git; rotate anything that was ever committed.
+- *Why turn string settings into types?* So a typo fails in the first second with a clear message, not deep in Selenium after the Grid queued sessions. `Settings` checks every key and lists all problems at once.
+- *How does one framework run locally and on a Grid?* A `driver.target` setting (`local` or `grid`) picks the driver; the tests do not change. Cloud providers are just another Grid URL plus credentials from secrets.
+- **Scenario:** a run on the Grid hangs for minutes, then fails with a vague connection error. Validate `grid.url` at start-up (scheme, host) and say which target and URL a run uses in the log.
+
+## 6b. Test data
+
+- *Builder or factory?* A builder says how to build one object with defaults; a factory names the cases a test needs (`valid()`, `withMismatchedPasswords()`) and fills in fresh values.
+- *Random data makes failures hard to repeat. What do you do?* Seed the generator, log the seed, and allow `-Ddata.seed=` to replay the same data.
+- *Which e-mail addresses are safe in tests?* `example.com` (reserved for examples) with a unique part per test, so no mail reaches a person and runs do not collide.
 
 ## 7. Parallel, cross-browser and Grid
 
