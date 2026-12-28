@@ -1,14 +1,12 @@
 package io.github.logeshlodi.hybrid.pages;
 
-import java.time.Duration;
-
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
-import io.github.logeshlodi.hybrid.config.Config;
+import io.github.logeshlodi.hybrid.config.Settings;
 
 /**
  * Shared plumbing for page objects: the driver, an explicit wait and small safe actions.
@@ -24,7 +22,7 @@ public abstract class BasePage {
 
     protected BasePage(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(Config.getInt("explicit.wait.seconds", 10)));
+        this.wait = new WebDriverWait(driver, Settings.current().explicitWait());
         // Fills the @FindBy fields with lazy proxies: each use looks the element up again,
         // so a re-rendered page does not leave a stale element behind.
         PageFactory.initElements(driver, this);

@@ -7,6 +7,7 @@ Work through the steps in order. Each one names the file to read and the command
 | 1 | Installation | [Execution guide](execution-guide.md) | `java -version`, `./mvnw -v` |
 | 2 | Project setup | `pom.xml` (comments explain each dependency) | `./mvnw verify -Pno-browser` |
 | 3 | Configuration | `config/Config.java`, `config.properties` | `./mvnw verify -Dbrowser=firefox` |
+| 3b | Typed settings and target | `config/Settings.java`, `SettingsTest` | `./mvnw test -Dtest=LoginPageTest -Dbrowser=chorme -Dheadless=yes` and read the one message before any browser starts |
 | 4 | Starting a browser | `driver/DriverFactory.java` | `./mvnw test -Dtest=LoginPageTest#loginPageHasTheStoreTitle` |
 | 5 | Base test class | `base/TestBase.java` | Break `tearDown` and see browsers pile up, then undo |
 | 6 | Locators | `pages/LoginPage.java`, `pages/HomePage.java` (id, css, xpath) | Open `practice-site/admin/login.html` in a browser and inspect the ids |
@@ -14,6 +15,7 @@ Work through the steps in order. Each one names the file to read and the command
 | 8 | Assertions | `tests/LoginPageTest.java` (AssertJ) | Change an expected text and read the failure |
 | 9 | Forms: radio, checkbox, text | `pages/SignupPage.java` | `./mvnw test -Dtest=SignupPageTest` |
 | 10 | Test data objects (Builder) | `model/Customer.java` | Add a phone field with a default |
+| 10b | Test data factory | `testdata/CustomerFactory.java`, `SignupPageTest` | Run `SignupPageTest` twice with the same `-Ddata.seed=` from the log and compare the names |
 | 11 | Soft assertions | `SignupPageTest#anEmptyFormShowsEveryMessage` | Make two checks fail at once |
 | 12 | Data-driven testing (Excel) | `testdata/ExcelReader.java`, `dataproviders/LoginDataProviders.java`, `login-data.xlsx` | Add a row to `InvalidLogin` |
 | 13 | Page Object Model as a whole | `pages/` + `tests/` | Add a "forgot password" page object |

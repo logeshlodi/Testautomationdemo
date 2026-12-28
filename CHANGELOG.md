@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added
+- `config/Settings`: the settings as types (browser enum, durations, a checked Grid URL), read before a
+  browser starts; every problem is reported at once. New `driver.target` key (`local` or `grid`); a
+  `grid.url` alone still means grid. `DriverFactory` and `BasePage` use it. `SettingsTest` covers it.
+- `testdata/CustomerFactory` with Datafaker 3.0.0: valid, mismatched-password and blank customers,
+  unique `example.com` addresses, and a seed (`data.seed`, logged each run) to repeat the data.
+  `SignupPageTest` uses it; `CustomerFactoryTest` covers it.
+- Roadmap steps 3b and 10b and interview questions on typed settings, targets and test data.
+  Ideas from the bookmarked selenium-java-lean-test-architecture by Elias Nogueira (MIT), credited
+  in the README.
+
 ### Restored from the old version
 - `suites/extent-reporterng.xml`: the old reports suite (`com/qa/ExtendsRep/testng.xml`) that starts the
   login tests with the ExtentReporterNG listener, one at a time. CI runs it and checks the report.
