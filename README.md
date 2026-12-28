@@ -55,7 +55,7 @@ flowchart LR
 ```
 project-selenium-testng-hybrid/                 repository root, the Maven project
   pom.xml, mvnw, mvnw.cmd           build (Maven wrapper, no Maven install needed)
-  suites/                           suite files: regression (all), smoke, parallel, cross-browser
+  suites/                           suite files: regression (all), smoke, parallel, cross-browser, extent-reporterng
   docker-compose.yml                Selenium Grid: hub + Chrome, Firefox, Edge nodes
   src/main/java/io/github/logeshlodi/hybrid/
     config/Config                   settings: config.properties, -D flags, env vars
@@ -100,6 +100,7 @@ All commands run from the `project-selenium-testng-hybrid` folder. On Windows us
 | A group | `./mvnw verify -Dgroups=smoke` |
 | In parallel | `./mvnw verify -Pparallel` |
 | A suite file | `./mvnw test-compile exec:exec -Dsuite=suites/smoke.xml` |
+| Only the end-of-run ExtentReporterNG report | `./mvnw test-compile exec:exec -Dsuite=suites/extent-reporterng.xml` |
 | On Selenium Grid | `docker compose up -d` then `./mvnw verify -Dgrid.url=http://localhost:4444` |
 | Cross-browser suite on the Grid | `GRID_URL=http://localhost:4444 ./mvnw test-compile exec:exec -Dsuite=suites/cross-browser.xml` |
 

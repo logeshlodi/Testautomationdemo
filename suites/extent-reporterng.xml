@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+    Restored from the old version (it was src/main/java/com/qa/ExtendsRep/testng.xml): a suite
+    file whose only job is to start the tests with the ExtentReporterNG listener, the IReporter
+    that builds the whole report once, after the run. One test at a time (parallel="none").
+      ./mvnw test-compile exec:exec -Dsuite=suites/extent-reporterng.xml
+    Report: target/extent-reports/extent-reporterng.html (extent.reporterng.path in config.properties).
+    TestBase also attaches ExtentReportListener with @Listeners, so its per-test report is written too.
+-->
+<suite name="Automation Test Suite Reports" parallel="none">
+    <listeners>
+        <listener class-name="io.github.logeshlodi.hybrid.reports.ExtentReporterNG"/>
+    </listeners>
+    <test name="Sample Test Cases">
+        <groups>
+            <run>
+                <include name="local"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="io.github.logeshlodi.hybrid.tests.LoginPageTest"/>
+        </classes>
+    </test>
+</suite>

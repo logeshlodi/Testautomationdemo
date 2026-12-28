@@ -27,7 +27,7 @@ Questions follow the topics of this framework. Short model answers are given; sa
 
 **Intermediate**
 - *Why `alwaysRun = true` on setup methods?* When you filter by group, configuration methods without the group do not run; `alwaysRun` keeps them (`TestBase`, `ExcelReaderTest`).
-- *`priority` vs `dependsOnMethods`?* Both make tests depend on order. Prefer independent tests; this repo removed `priority`.
+- *`priority` vs `dependsOnMethods`?* Both make tests depend on order. Prefer independent tests. `priority` only orders them; this repo keeps it on the two original login tests to show the order, and each test still runs on its own.
 - *How do `@Parameters` and `@Optional` work?* A suite file passes values to a method; `@Optional` gives a default when none is set (`TestBase.setUp`).
 
 **Advanced**
