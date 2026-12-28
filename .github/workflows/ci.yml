@@ -207,9 +207,11 @@ jobs:
     # slow or down, so this job never blocks a merge. It does fail when a test was skipped: a skip
     # means "not tested", and until Dec 2026 both live tests were skipped on every run (the
     # nopCommerce demo used then shows CI browsers a Cloudflare check) while the job looked green.
-    name: Live practice sites (OrangeHRM, Demo Web Shop)
+    # Dec 2026: the controls examples (tests/controls, one test of every common web control on
+    # the-internet, selenium.dev, jQuery UI demos, LetCode and Test Pages) are in group "live" too.
+    name: Live practice sites (OrangeHRM, Demo Web Shop, controls)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     continue-on-error: true
     env:
       HEADLESS: "true"
@@ -224,6 +226,10 @@ jobs:
           cache: maven
       - name: Run every browser test on the live sites
         run: ./mvnw -B -ntp verify -Plive
+      - name: Run the controls suite file the classic TestNG way
+        env:
+          EXTENT_REPORT_PATH: target/extent-reports/controls-suite.html
+        run: ./mvnw -B -ntp -DskipTests test-compile exec:exec -Dsuite=suites/controls.xml
       - name: Count the live results (fail on a skip or an empty run)
         if: always()
         shell: python

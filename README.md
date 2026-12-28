@@ -19,6 +19,7 @@ Every changed class explains in its Javadoc **what changed and why**.
 - Configuration from a file, overridden by `-D` flags or environment variables, then checked as typed settings that fail fast with one clear message.
 - Test data from a factory: realistic made-up customers (Datafaker), unique safe e-mail addresses, a seed to repeat a run's data.
 - Groups (smoke, regression), soft assertions, retry, parallel and cross-browser runs, Selenium Grid in Docker, CI with GitHub Actions.
+- A page object and a test for every common web control (Dec 2026): inputs, dropdowns (native, multi, custom, autocomplete), alerts, frames, windows, shadow DOM, drag and drop, sliders, upload and download, tables (static, sortable, paginated), waits, date picker, tooltips, modals, hover, right- and double-click, keys, scrolling, logins, cookies, local storage, screenshots, broken links and images, geolocation. See [docs/controls.md](docs/controls.md).
 
 ## Technology stack
 
@@ -59,7 +60,7 @@ flowchart LR
 ```
 project-selenium-testng-hybrid/                 repository root, the Maven project
   pom.xml, mvnw, mvnw.cmd           build (Maven wrapper, no Maven install needed)
-  suites/                           suite files: regression (all), smoke, parallel, cross-browser, extent-reporterng
+  suites/                           suite files: regression (all), smoke, parallel, cross-browser, extent-reporterng, controls
   docker-compose.yml                Selenium Grid: hub + Chrome, Firefox, Edge nodes
   src/main/java/io/github/logeshlodi/hybrid/
     config/Config                   settings: config.properties, -D flags, env vars
@@ -67,6 +68,7 @@ project-selenium-testng-hybrid/                 repository root, the Maven proje
     driver/DriverFactory            one browser per thread, local or Grid
     base/TestBase                   browser before each test, closed after
     pages/                          BasePage, LoginPage, HomePage, SignupPage
+    pages/controls/                 one page object per practice page of the controls examples
     model/Customer                  test data with a Builder
     listeners/RetryAnalyzer         opt-in retry
     reports/                        ExtentManager, ExtentReportListener
@@ -76,6 +78,7 @@ project-selenium-testng-hybrid/                 repository root, the Maven proje
   src/main/resources/               config.properties, log4j2.properties
   src/test/java/io/github/logeshlodi/hybrid/
     tests/                          LoginPageTest, SignupPageTest, LiveLoginPageTest
+    tests/controls/                 every common control (live sites), see docs/controls.md
     dataproviders/                  LoginDataProviders (Excel data providers)
     practice/                       PracticeSite (local web server), AppUrls
     config/, testdata/, utils/      framework unit tests (no browser)
@@ -106,6 +109,7 @@ All commands run from the `project-selenium-testng-hybrid` folder. On Windows us
 | A group | `./mvnw verify -Dgroups=smoke` |
 | In parallel | `./mvnw verify -Pparallel` |
 | A suite file | `./mvnw test-compile exec:exec -Dsuite=suites/smoke.xml` |
+| Every control example (live sites) | `./mvnw verify -Plive -Dgroups=controls` or `./mvnw test-compile exec:exec -Dsuite=suites/controls.xml` |
 | Only the end-of-run ExtentReporterNG report | `./mvnw test-compile exec:exec -Dsuite=suites/extent-reporterng.xml` |
 | On Selenium Grid | `docker compose up -d` then `./mvnw verify -Ddriver.target=grid -Dgrid.url=http://localhost:4444` (a `grid.url` alone also means grid) |
 | Cross-browser suite on the Grid | `GRID_URL=http://localhost:4444 ./mvnw test-compile exec:exec -Dsuite=suites/cross-browser.xml` |
@@ -123,6 +127,7 @@ Every browser test runs on a public practice site with `-Plive`, and on a local 
 | `LoginPageTest` (title, Excel logins, error messages) | [OrangeHRM demo](https://opensource-demo.orangehrmlive.com/) login and dashboard | `practice-site/admin/` |
 | `SignupPageTest` (factory data, soft assertions) | [Tricentis Demo Web Shop](https://demowebshop.tricentis.com/register) register form | `practice-site/store/register.html` |
 | `LiveLoginPageTest` (config login, skip on a bot check, retry) | OrangeHRM demo only | none |
+| `tests/controls/*` (every common control: forms, dropdowns, alerts, frames, windows, shadow DOM, drag and drop, files, tables, waits, widgets, cookies, screenshots, location; see [docs/controls.md](docs/controls.md)) | the-internet, selenium.dev test pages, jQuery UI demos, LetCode, Test Pages | none (live only) |
 
 Why these sites (December 2026): the project was written for the nopCommerce admin demo (admin-demo.nopcommerce.com) and nopCommerce's register page. Both now show every CI browser a Cloudflare "Just a moment..." page, so the live tests were skipped on every run and nothing really ran on a live site. The OrangeHRM demo is the best-known public admin-panel practice site and prints its demo login (Admin / admin123) on its login page; the Demo Web Shop runs on nopCommerce, so the register form kept its ids. `aCompleteFormRegisters` creates a practice account on the Demo Web Shop with a new made-up `@example.com` address each run.
 
@@ -168,6 +173,7 @@ Real projects keep passwords out of the repository: pass them as `APP_PASSWORD` 
 - [Enterprise perspective](docs/enterprise-notes.md): why teams use each pattern, when not to, trade-offs.
 - [Execution guide](docs/execution-guide.md): setup, commands, CI, Docker, troubleshooting.
 - [Validation report](docs/validation-report.md): what was checked, file-by-file changes, scores, risks.
+- [Controls](docs/controls.md): one example of every common web control, with its site.
 - [Laptop files](docs/laptop-files.md): the earlier laptop work, and the second way to build the Extent report.
 - [Changelog](CHANGELOG.md) with migration notes.
 

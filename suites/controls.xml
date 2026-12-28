@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+    The controls examples (Dec 2026): one working test of every common web control, on public
+    practice sites (see docs/controls.md). Needs internet.
+      ./mvnw test-compile exec:exec -Dsuite=suites/controls.xml
+    Maven alternative: ./mvnw verify -Plive -Dgroups=controls
+    One browser at a time: kinder to the shared public sites.
+-->
+<suite name="Controls" verbose="1">
+    <listeners>
+        <listener class-name="io.github.logeshlodi.hybrid.reports.ExtentReportListener"/>
+    </listeners>
+    <test name="Every common control (live practice sites)">
+        <groups>
+            <run>
+                <include name="controls"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="io.github.logeshlodi.hybrid.tests.controls"/>
+        </packages>
+    </test>
+</suite>
