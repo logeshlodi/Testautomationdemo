@@ -141,6 +141,14 @@ jobs:
           ./mvnw -B -ntp -DskipTests test-compile
           EXTENT_REPORT_PATH=target/extent-reports/parallel-suite.html ./mvnw -B -ntp exec:exec -Dsuite=suites/parallel.xml
           EXTENT_REPORT_PATH=target/extent-reports/smoke-suite.html ./mvnw -B -ntp exec:exec -Dsuite=suites/smoke.xml
+      - name: Run the ExtentReporterNG suite file (restored from the old version)
+        run: |
+          rm -f target/extent-reports/extent-reporterng.html
+          EXTENT_REPORT_PATH=target/extent-reports/reporterng-suite.html ./mvnw -B -ntp exec:exec -Dsuite=suites/extent-reporterng.xml
+          report=target/extent-reports/extent-reporterng.html
+          test -s "$report" || { echo "::error::$report was not written"; exit 1; }
+          grep -q loginPageHasTheStoreTitle "$report" || { echo "::error::$report has no entry for loginPageHasTheStoreTitle"; exit 1; }
+          echo "OK $report ($(wc -c < "$report") bytes)"
       - name: Upload Extent reports
         if: always()
         uses: actions/upload-artifact@v7

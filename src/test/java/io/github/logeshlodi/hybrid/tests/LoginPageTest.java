@@ -21,8 +21,10 @@ import io.github.logeshlodi.hybrid.practice.AppUrls;
  *   <li>Dec 2026: the flow moved from the nopCommerce admin demo, which shows CI browsers a
  *       Cloudflare check, to the OrangeHRM demo. The title is "OrangeHRM", the dashboard card is
  *       "Quick Launch" and the Excel rows hold OrangeHRM's published demo login and its messages.</li>
- *   <li>{@code priority} was used to order the tests. Tests should not depend on each other, and
- *       each one now starts its own browser, so the order no longer matters.</li>
+ *   <li>{@code priority} is kept from the old version (title first, then login) to show how
+ *       TestNG orders the methods of a class: lower numbers run first, and a method without a
+ *       priority counts as 0. It only sets the order. Each test still starts its own browser and
+ *       does not need the one before it, so any test can also run alone.</li>
  *   <li>The test no longer extends the page's parent or reads {@code driver} from a static field;
  *       pages get the driver through their constructor.</li>
  *   <li>AssertJ replaces org.testng.Assert (deprecated in TestNG 7.13) and puts the value first:
@@ -35,14 +37,14 @@ public class LoginPageTest extends TestBase {
         return new LoginPage(driver()).open(AppUrls.login());
     }
 
-    @Test(groups = {"local", "live", "smoke"}, description = "The login page shows the product title")
+    @Test(priority = 1, groups = {"local", "live", "smoke"}, description = "The login page shows the product title")
     public void loginPageHasTheStoreTitle() {
         String title = openLoginPage().validateLoginPageTitle();
 
         assertThat(title).isEqualTo("OrangeHRM");
     }
 
-    @Test(groups = {"local", "live", "smoke"}, dataProvider = "validLogins", dataProviderClass = LoginDataProviders.class,
+    @Test(priority = 2, groups = {"local", "live", "smoke"}, dataProvider = "validLogins", dataProviderClass = LoginDataProviders.class,
             description = "A valid admin login from Excel opens the dashboard")
     public void validLoginOpensTheDashboard(String username, String password) {
         HomePage home = openLoginPage().login(username, password);

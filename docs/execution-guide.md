@@ -27,6 +27,7 @@ Suite files (classic TestNG runner, separate Java process, so settings go in env
 ```bash
 ./mvnw test-compile exec:exec -Dsuite=suites/regression.xml
 HEADLESS=true ./mvnw test-compile exec:exec -Dsuite=suites/parallel.xml
+./mvnw test-compile exec:exec -Dsuite=suites/extent-reporterng.xml   # the old reports suite: ExtentReporterNG, one test at a time
 ```
 
 On Windows PowerShell: `$env:HEADLESS="true"; .\mvnw.cmd test-compile exec:exec "-Dsuite=suites/regression.xml"`.

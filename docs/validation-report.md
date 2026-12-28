@@ -120,3 +120,22 @@ Deprecated APIs replaced: `TimeUnit` timeouts (now `Duration`), Selenium 3 liste
 - **High:** decide on the history clean-up for the old Excel file.
 - **Medium:** API login with REST Assured to speed up UI tests; Allure report; a cloud Grid profile using secrets.
 - **Nice to have:** visual and accessibility checks, a Page Component example for the admin menu, JSON or CSV data provider next to Excel.
+
+## Restored from the old version (December 2026)
+
+A file-by-file check of the last commit before the modernization (`21f3a4c`) and the `laptop-files`
+branch against `main` found three things the rewrite had dropped. They are back and run in CI.
+
+| Old item | Now |
+| --- | --- |
+| `src/main/java/com/qa/ExtendsRep/testng.xml` (suite that starts the tests with the ExtentReporterNG listener, `parallel="none"`) | `suites/extent-reporterng.xml`, run by the CI "Parallel run" job, which checks the report |
+| `priority=1` / `priority=2` on `To_Verify_the_valid_Url` and `To_Verify_the_valid_Login` | Same priorities on `LoginPageTest.loginPageHasTheStoreTitle` and `validLoginOpensTheDashboard` |
+| `utill/WebEventListener` hooks for forward, refresh, scripts, alerts, window switches, getText and screenshots | The same events in `utils/WebEventListener`, with their Selenium 4 `WebDriverListener` names |
+
+Deliberately not restored: `config/config.properties` and `testdata/ExcelUtil.xlsx` values (the
+workbook held a personal password and a trial-site password; `login-data.xlsx` holds only public demo
+logins), the `D:\` driver and file paths, implicit waits and `deleteAllCookies()` (every test starts a
+new browser), compiled classes in `src/bin` and `target`, `test-output/`, and Eclipse files. Everything
+else (both login tests, the Excel reader and its data provider, `TestUtil` screenshots, the page
+objects, both suite files' run options) is on `main`.
+

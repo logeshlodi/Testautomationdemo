@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Restored from the old version
+- `suites/extent-reporterng.xml`: the old reports suite (`com/qa/ExtendsRep/testng.xml`) that starts the
+  login tests with the ExtentReporterNG listener, one at a time. CI runs it and checks the report.
+- `priority = 1` / `priority = 2` on the two original login tests (title, then login), to show how
+  TestNG orders methods. The tests still do not depend on each other.
+- `WebEventListener` lists every kind of event the old listener had (find, type, back and forward,
+  refresh, scripts, alerts, window switches, reading text, screenshots), with their Selenium 4 names.
+
 - Renamed to the naming convention shared by all the learning repos: base package
   `io.github.logeshlodi.hybrid` (was `com.qa`), `testcase` is now `tests` and `util` is now `utils`,
   `TestUtil` is now `TestUtils` and `DataReader` is now `LoginDataProviders`, suite files moved to
