@@ -27,21 +27,21 @@ public class AlertsPage extends BasePage {
     }
 
     /** Clicks a button and returns the alert it opens. kind: jsAlert, jsConfirm or jsPrompt. */
-    private Alert open(String kind) {
+    private Alert openDialog(String kind) {
         click(driver.findElement(By.cssSelector("button[onclick='" + kind + "()']")));
         return wait.until(ExpectedConditions.alertIsPresent());
     }
 
     /** Opens the simple alert, returns its text and presses OK. */
     public String acceptAlert() {
-        Alert alert = open("jsAlert");
+        Alert alert = openDialog("jsAlert");
         String text = alert.getText();
         alert.accept();
         return text;
     }
 
     public AlertsPage confirm(boolean ok) {
-        Alert alert = open("jsConfirm");
+        Alert alert = openDialog("jsConfirm");
         if (ok) {
             alert.accept();
         } else {
@@ -51,7 +51,7 @@ public class AlertsPage extends BasePage {
     }
 
     public AlertsPage answerPrompt(String answer) {
-        Alert alert = open("jsPrompt");
+        Alert alert = openDialog("jsPrompt");
         alert.sendKeys(answer);
         alert.accept();
         return this;
