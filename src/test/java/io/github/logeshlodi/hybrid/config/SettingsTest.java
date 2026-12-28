@@ -5,40 +5,45 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.Map;
 
-import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 
 import io.github.logeshlodi.hybrid.config.Settings.Browser;
 import io.github.logeshlodi.hybrid.config.Settings.Target;
 
-/** Framework test (no browser): typed settings, the target switch, and one message for every mistake. */
+/**
+ * Framework test (no browser): typed settings, the target switch, and one message for every mistake.
+ *
+ * <p>The settings come from a map, not from system properties or environment variables, so the
+ * test gives the same answer on a laptop and in the Grid CI job (which sets GRID_URL), and it never
+ * changes a setting that the browser tests in the same run depend on.
+ */
 public class SettingsTest {
 
-    private static final String[] KEYS = {"browser", "headless", "driver.target", "grid.url", "explicit.wait.seconds", "retry.max"};
-
-    @AfterMethod(alwaysRun = true)
-    public void clear() {
-        for (String key : KEYS) {
-            System.clearProperty(key);
-        }
+    private static Settings settings(Map<String, String> values) {
+        return Settings.from(key -> values.getOrDefault(key, ""));
     }
 
     @Test(groups = "unit")
-    public void theBundledDefaultsAreValid() {
-        Settings settings = Settings.current();
+    public void nothingSetGivesTheDefaults() {
+        Settings settings = settings(Map.of());
 
+        assertThat(settings.browser()).isEqualTo(Browser.CHROME);
         assertThat(settings.target()).isEqualTo(Target.LOCAL);
         assertThat(settings.gridUrl()).isEmpty();
         assertThat(settings.explicitWait()).isEqualTo(Duration.ofSeconds(10));
     }
 
     @Test(groups = "unit")
-    public void valuesBecomeTypes() {
-        System.setProperty("browser", " Firefox ");
-        System.setProperty("explicit.wait.seconds", "4");
+    public void theSettingsOfThisRunAreValid() {
+        // Whatever this run was started with (file, -D flags, environment) must pass the checks.
+        assertThat(Settings.current()).isNotNull();
+    }
 
-        Settings settings = Settings.current();
+    @Test(groups = "unit")
+    public void valuesBecomeTypes() {
+        Settings settings = settings(Map.of("browser", " Firefox ", "explicit.wait.seconds", "4"));
 
         assertThat(settings.browser()).isEqualTo(Browser.FIREFOX);
         assertThat(settings.browser().id()).isEqualTo("firefox");
@@ -47,9 +52,7 @@ public class SettingsTest {
 
     @Test(groups = "unit")
     public void aGridUrlAloneStillMeansGrid() {
-        System.setProperty("grid.url", "http://localhost:4444");
-
-        Settings settings = Settings.current();
+        Settings settings = settings(Map.of("grid.url", "http://localhost:4444"));
 
         assertThat(settings.target()).isEqualTo(Target.GRID);
         assertThat(settings.gridUrl()).contains(URI.create("http://localhost:4444"));
@@ -57,29 +60,24 @@ public class SettingsTest {
 
     @Test(groups = "unit")
     public void targetLocalIgnoresAGridUrl() {
-        System.setProperty("driver.target", "local");
-        System.setProperty("grid.url", "http://localhost:4444");
+        Settings settings = settings(Map.of("driver.target", "local", "grid.url", "http://localhost:4444"));
 
-        assertThat(Settings.current().gridUrl()).isEmpty();
+        assertThat(settings.gridUrl()).isEmpty();
     }
 
     @Test(groups = "unit")
     public void targetGridNeedsAGridUrl() {
-        System.setProperty("driver.target", "grid");
-
-        assertThatThrownBy(Settings::current)
+        assertThatThrownBy(() -> settings(Map.of("driver.target", "grid")))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("grid.url is needed");
     }
 
     @Test(groups = "unit")
     public void everyMistakeIsReportedAtOnce() {
-        System.setProperty("browser", "chorme");
-        System.setProperty("headless", "yes");
-        System.setProperty("explicit.wait.seconds", "ten");
-        System.setProperty("retry.max", "-1");
+        Map<String, String> typos = Map.of("browser", "chorme", "headless", "yes",
+                "explicit.wait.seconds", "ten", "retry.max", "-1");
 
-        assertThatThrownBy(Settings::current)
+        assertThatThrownBy(() -> settings(typos))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("4 problem(s)")
                 .hasMessageContaining("browser 'chorme' is unknown")
@@ -90,8 +88,7 @@ public class SettingsTest {
 
     @Test(groups = "unit")
     public void aGridUrlMustBeHttp() {
-        System.setProperty("grid.url", "localhost:4444");
-
-        assertThatThrownBy(Settings::current).hasMessageContaining("must be an http(s) URL");
+        assertThatThrownBy(() -> settings(Map.of("grid.url", "localhost:4444")))
+                .hasMessageContaining("must be an http(s) URL");
     }
 }

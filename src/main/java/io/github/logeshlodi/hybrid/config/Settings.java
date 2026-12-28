@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 
 /**
  * The framework's settings as typed values, checked all at once before a browser starts.
@@ -66,16 +67,27 @@ public record Settings(Browser browser, boolean headless, Target target, Optiona
 
     /** Reads and checks the settings now (system properties can change between tests, so nothing is cached). */
     public static Settings current() {
+        return from(Config::get);
+    }
+
+    /**
+     * Reads and checks the settings from any source: {@link #current()} passes {@link Config},
+     * and a unit test passes a map, so it does not depend on the machine's environment variables.
+     *
+     * @param lookup returns the value for a key, or an empty string when the key is not set
+     */
+    public static Settings from(UnaryOperator<String> lookup) {
         List<String> problems = new ArrayList<>();
 
-        Browser browser = parse(problems, () -> Browser.parse(Config.get("browser", "chrome")), Browser.CHROME);
-        boolean headless = parseBoolean(problems, "headless", false);
-        Duration explicitWait = seconds(problems, "explicit.wait.seconds", 10);
-        Duration pageLoad = seconds(problems, "page.load.timeout.seconds", 30);
-        int retryMax = number(problems, "retry.max", 1, 0);
+        String browserText = lookup.apply("browser");
+        Browser browser = parse(problems, () -> Browser.parse(browserText.isEmpty() ? "chrome" : browserText), Browser.CHROME);
+        boolean headless = parseBoolean(problems, lookup, "headless", false);
+        Duration explicitWait = seconds(problems, lookup, "explicit.wait.seconds", 10);
+        Duration pageLoad = seconds(problems, lookup, "page.load.timeout.seconds", 30);
+        int retryMax = number(problems, lookup, "retry.max", 1, 0);
 
-        String gridText = Config.get("grid.url");
-        String targetText = Config.get("driver.target");
+        String gridText = lookup.apply("grid.url");
+        String targetText = lookup.apply("driver.target");
         Target target = targetText.isEmpty()
                 ? (gridText.isEmpty() ? Target.LOCAL : Target.GRID)
                 : parse(problems, () -> parseTarget(targetText), Target.LOCAL);
@@ -117,8 +129,8 @@ public record Settings(Browser browser, boolean headless, Target target, Optiona
         return uri;
     }
 
-    private static boolean parseBoolean(List<String> problems, String key, boolean fallback) {
-        String text = Config.get(key);
+    private static boolean parseBoolean(List<String> problems, UnaryOperator<String> lookup, String key, boolean fallback) {
+        String text = lookup.apply(key);
         if (text.isEmpty()) {
             return fallback;
         }
@@ -133,12 +145,12 @@ public record Settings(Browser browser, boolean headless, Target target, Optiona
         };
     }
 
-    private static Duration seconds(List<String> problems, String key, int fallback) {
-        return Duration.ofSeconds(number(problems, key, fallback, 1));
+    private static Duration seconds(List<String> problems, UnaryOperator<String> lookup, String key, int fallback) {
+        return Duration.ofSeconds(number(problems, lookup, key, fallback, 1));
     }
 
-    private static int number(List<String> problems, String key, int fallback, int minimum) {
-        String text = Config.get(key);
+    private static int number(List<String> problems, UnaryOperator<String> lookup, String key, int fallback, int minimum) {
+        String text = lookup.apply(key);
         if (text.isEmpty()) {
             return fallback;
         }
