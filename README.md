@@ -170,6 +170,7 @@ Real projects keep passwords out of the repository: pass them as `APP_PASSWORD` 
 
 - [Learning roadmap](docs/learning-roadmap.md): the topics in order, with the file to read for each.
 - [Interview preparation](docs/interview-prep.md): questions from beginner to advanced, scenarios, common mistakes.
+- [How to explain this repo in an interview](docs/interview-prep.md#how-to-explain-this-repo-in-an-interview): a two-minute walkthrough of the framework's layers, design choices, one problem solved, follow-up questions.
 - [Enterprise perspective](docs/enterprise-notes.md): why teams use each pattern, when not to, trade-offs.
 - [Execution guide](docs/execution-guide.md): setup, commands, CI, Docker, troubleshooting.
 - [Validation report](docs/validation-report.md): what was checked, file-by-file changes, scores, risks.

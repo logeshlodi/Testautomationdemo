@@ -2,6 +2,42 @@
 
 Questions follow the topics of this framework. Short model answers are given; say them in your own words and point to the file in this repo that shows it.
 
+## How to explain this repo in an interview
+
+Use this when the interviewer says "walk me through your framework". Open the files as you talk.
+
+**Two-minute answer**
+
+"This is a hybrid Selenium framework in Java. It started in 2021 as an automation of a nopCommerce admin login, and I modernized it in December 2026 while keeping the classic `TestBase` shape. It is a learning and portfolio repo, not a company project. The stack is Java 21 (CI also runs 25), Maven 3.10.3 through the wrapper, Selenium 4.55.0, TestNG 7.13.0, Apache POI 6.0.1, ExtentReports 5.1.2 and Log4j 2.26.1. The framework is in `src/main/java` and the tests in `src/test/java`. Config is `config/Config`, which reads `config.properties`, then `-D` flags or environment variables, and `config/Settings`, which checks them as types before a browser starts. The driver layer is `driver/DriverFactory`, one browser per thread, local or Selenium Grid. Pages extend `BasePage`, which holds the explicit waits. Tests extend `TestBase` and get data from Excel through `LoginDataProviders` or from `CustomerFactory`. Reporting is `ExtentReportListener`, with a screenshot on failure. By default `./mvnw verify` runs every browser test against local copies of the pages, served on `127.0.0.1`, so it needs no internet. CI runs a matrix of Chrome, Firefox and Edge on Linux and Windows, a parallel job, a Docker Grid job and a live job on the real sites. It shows I can modernize an old framework without changing how a team uses it."
+
+**Design choices and why**
+
+- `DriverFactory` keeps the driver in a `ThreadLocal`. The old `public static WebDriver` shared one browser between parallel tests. The cost: pages take the driver in their constructor.
+- `config/Settings` fails fast: a typo such as `-Dbrowser=chorme` stops the run with every problem listed.
+- Local copies of the pages in `src/test/resources/practice-site/` keep the blocking build deterministic. The trade-off is keeping them in step with the live pages.
+- `LiveLoginPageTest` throws a `SkipException` when the demo shows a bot check, and the CI live job fails on any skip, so "not tested" is never read as "passed".
+- `listeners/RetryAnalyzer` is opt-in per test (`retry.max`, default 1), so retries cannot hide real failures across the whole suite.
+
+**One problem I solved**
+
+- **Situation:** the nopCommerce admin demo and storefront showed every CI browser a Cloudflare "Just a moment..." check.
+- **Task:** the live job was passing with both tests skipped, so nothing was really tested on a live site.
+- **Action:** I moved the login and dashboard to the OrangeHRM demo and the register form to the Tricentis Demo Web Shop (a nopCommerce shop with the same ids), and made the live job fail on a skip.
+- **Result:** every browser test now runs on a live site with nothing skipped (CHANGELOG "Live practice sites", [validation-report.md](validation-report.md)).
+
+**Follow-up questions to expect**
+
+- *How do you run on Selenium Grid?* `docker compose up -d`, then `-Ddriver.target=grid -Dgrid.url=http://localhost:4444`. CI does this in the Grid job (`docker-compose.yml`).
+- *Where do passwords come from?* Defaults are only the public demo login. Any key can be overridden by an environment variable, so a real project passes `APP_PASSWORD` from a CI secret (`Config`).
+- *How is test data repeatable?* `CustomerFactory` logs its seed; set `data.seed` to get the same customers again.
+- *Why are there two Extent reports?* `ExtentReportListener` writes per test; `ExtentReporterNG` is the old end-of-run `IReporter`, kept from the laptop files and checked in CI.
+
+**If they ask what you would improve**
+
+- API tests for the same store with REST Assured, and an API login to speed up the UI tests.
+- Allure as a second report, visual comparison and accessibility checks with axe.
+- A cloud grid profile driven by `grid.url` and secrets (README "Future enhancements").
+
 ## 1. Page Object Model and PageFactory
 
 **Beginner**

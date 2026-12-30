@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Interview notes (December 29, 2026)
+- `docs/interview-prep.md`: new section "How to explain this repo in an interview" (two-minute answer walking through the config, driver, page, test, reporting and CI layers; design choices; one problem solved; follow-up questions; improvements), linked from the README.
+
 ### Added
 - Controls examples: a page object (`pages/controls/`, 29 classes) and tests (`tests/controls/`, 9
   classes, 53 test runs) for every common web control and browser feature, on the-internet,
